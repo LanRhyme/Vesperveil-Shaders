@@ -1,4 +1,4 @@
-# ![Vesperveil Shaders](docs/cover.jpg)
+# ![Vesperveil Shaders — Sunset through the trees beside an Overworld river](docs/cover.jpg)
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip">Download source ZIP</a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
@@ -45,7 +45,7 @@ The resulting `dist/Vesperveil-Shaders-local.zip` includes the shaders, both gui
 
 *End sky → Nebula palette* · Ocean gold, Glacial silver and Jade aurora from left to right
 
-Both images use the Vesperveil End sky shaders, rendered offscreen with the Ultra profile and a smaller black hole on the cover
+The cover shows an Overworld sunset captured in game with Vesperveil · The End sky comparison was rendered offscreen with the Ultra profile
 
 ## Performance profiles
 

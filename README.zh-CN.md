@@ -1,4 +1,4 @@
-# ![Vesperveil Shaders 暮霭光影](docs/cover.jpg)
+# ![Vesperveil Shaders 暮霭光影 — 主世界河畔，夕阳穿过树梢](docs/cover.jpg)
 
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip">下载源码 ZIP</a> · <a href="#安装">安装指南</a> · <a href="LICENSE">许可证</a>
@@ -45,7 +45,7 @@
 
 *末地深空 → 星云配色* · 从左到右为深海鎏金、冰川银蓝、翡翠极光
 
-封面与配色对比图均使用暮霭光影的末地天空着色器离屏渲染，采用超高预设，封面调小了黑洞尺寸
+封面「林间夕照」是启用暮霭光影后在主世界拍摄的游戏截图 · 末地配色对比图采用超高预设离屏渲染
 
 ## 性能预设
 
