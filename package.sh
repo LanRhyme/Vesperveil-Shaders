@@ -15,7 +15,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 out_zip = Path(sys.argv[2])
-include_top = ('LICENSE', 'README.md', 'shaders')
+include_top = ('LICENSE', 'README.md', 'README.zh-CN.md', 'docs/cover.jpg', 'docs/end-palettes.jpg', 'shaders')
 
 files = []
 for name in include_top:

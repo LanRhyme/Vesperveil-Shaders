@@ -1,69 +1,82 @@
-# Vesperveil Shaders
+# ![Vesperveil Shaders](docs/cover.jpg)
 
-A lightweight, atmospheric Minecraft shaderpack tuned for high frame rates and eye-comfortable survival gameplay across the Overworld, Nether, and End
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip">Download source ZIP</a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
+</p>
 
-Modified by **LanRhyme**, based on **Super Duper Vanilla** created by **Eldeston** and presented by **FlameRender Studios**
+**Vesperveil Shaders** is a lightweight shader pack for Minecraft Java Edition and Iris, built for survival play with soft light, clear shallows and a changing night sky
 
----
-
-## Highlights
-
-### Overworld
-- Smooth solar and lunar transitions with adjustable volumetric shafts and soft screen-edge fades
-- Camera-based ambient color and fog transitions for 54 Overworld biomes on Minecraft 1.21.4 and newer
-- Fine warm and cool stars, a faint Milky Way and deep midnight skies with crisp 90-degree square Sun and Moon
-- Organic 4-octave smooth value-noise water and downhill waterfall flow with per-octave Nyquist anti-Moire filtering and clean depth absorption
-- Desaturated silver rain streaks and matte wet stone with localized rippled puddles
-- Handheld dynamic light for torches, lanterns, and emissive items
-
-### Nether
-- Smooth 5-biome atmospheric fog and ambient palettes across Nether Wastes, Warped Forest, Crimson Forest, Soul Sand Valley, and Basalt Deltas
-- Rational-power auto exposure and soft Uchimura filmic tonemapping that keep Nether Fortresses and Bastion Remnants clearly readable while calming bright lava lakes
-- Restrained warm bloomy haze and smooth lava shading without harsh red blowout
-
-### The End
-- Drifting blue and teal nebulae with golden ridges, dark dust lanes and clustered stars
-- A black hole 10° above the southern horizon with a faint rim, a secondary lensed arc and rotating dust inspired by LanRhyme’s homepage
-- A white hole 25° above the northern horizon bends nearby stars and gas around a circular core, with independent controls for distortion and speed
-- A luminous knot falls into the black hole every 20 seconds, followed three seconds later by a pulse in the north
-- Nebula speed controls independent layers of drifting gas and dust, while Linked pulse controls the paired event
-- Choose Ocean gold, Glacial silver or Jade aurora in End sky and adjust the elevation or disk quality independently
-- Self-contained 3D spherical parallax End Portal and glowing amethyst Nether Portal
-
-### Materials and Performance
-- Integrated PBR gives obsidian a dark, rough surface with sharper reflections on light facets
-- Selective emissive ores with stone and netherrack rejection, adjustable via the `Emissive Ores` slider
-- Rendering optimizations
-  - Bloom passes cropped to active tile bounds (~90% fewer shaded pixels) with exact 3-tap bilinear Gaussian filtering
-  - Per-frame auto exposure, TAA reprojection matrices, and radial godray projection hoisted to vertex shaders
-  - Early-outs for clear-weather environment PBR, rough-surface GGX area-light solver, out-of-range terrain shadows, non-waving block vertices, and distant SSAO blur
-  - Hardware Early-Z restored on solid shadow rendering and automatic skipping of unused passes
-
----
-
-## Requirements
-
-- Minecraft Java Edition with **Iris Shaders** (tested on Minecraft 1.21.11 + Iris 1.10.8 + Sodium)
-- OpenGL 3.3+ compatible GPU
-
----
+Modified by **LanRhyme** from [Super Duper Vanilla](https://github.com/Eldeston/Super-Duper-Vanilla) by **Eldeston** of **FlameRender Studios**
 
 ## Installation
 
-1. Download the release archive (`Vesperveil-Shaders-v*.zip`) or build it locally with `./package.sh`
-2. Place the `.zip` file into `.minecraft/shaderpacks/`
-3. Open **Video Settings -> Shader Packs** in Minecraft and select **Vesperveil Shaders**
+Tested with Minecraft Java **1.21.11**, [Iris](https://irisshaders.dev/) **1.10.8** and Sodium · Requires OpenGL **3.3** or newer
 
-Default settings are pre-tuned to the recommended `Medium (Default)` balance (`shadowMapResolution = 512`, `shadowDistance = 96.0`, cloud height `300.0`)
+1) Open **Options → Video Settings → Shader Packs** in Minecraft with Iris enabled
+2) Open the shader pack folder and choose the matching installation method below
+3) Select the **Vesperveil** folder or ZIP in the pack list and apply the change
 
----
+| Download | What goes in `shaderpacks/` |
+| --- | --- |
+| [Source ZIP from GitHub](https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip) | Extract once and copy the folder that directly contains `shaders/` and `LICENSE` |
+| Packaged ZIP | Copy the ZIP as is, with `shaders/` at the archive root |
 
-## Credits and License
+<details>
+<summary>Build a ZIP from a local checkout</summary>
 
-**Vesperveil Shaders** is a modified version of **Super Duper Vanilla** (`v1.3.8`) by **Eldeston** (**FlameRender Studios**)
+Run from the repository root with Bash and Python 3
 
-- Original project: [Super Duper Vanilla](https://github.com/Eldeston/Super-Duper-Vanilla)
-- Original author: **Eldeston** / **FlameRender Studios**
-- Additional upstream shader credits preserved in source comments (Capt Tatsu, Belmu, Jessie, Null, Emin, LVutner, DrDesten)
+```bash
+./package.sh local
+```
 
-This project is distributed under the **FlameRender (C) Studios License** (`v1.6`) in accordance with section 1.4 of the original license — see [LICENSE](LICENSE) for full terms
+The resulting `dist/Vesperveil-Shaders-local.zip` includes the shaders, both guides, preview images and license
+
+</details>
+
+## Visual highlights
+
+- **Overworld** — Light shafts fade with the sun, fog and ambient color blend across 54 biomes on Minecraft 1.21.4 and newer, and stars appear against a faint Milky Way
+- **Water and rain** — Look down to see the riverbed or across the surface to catch reflections of the banks, with small glints on wave crests and scattered puddles on wet stone
+- **Nether** — Each of the five biomes has its own fog and lighting, with exposure tuned to keep fortress walls visible beside lava lakes
+- **The End** — Face south to watch a bright knot spiral into the black hole, then turn north to catch the answering pulse from the white hole
+
+![The white hole against the Ocean gold, Glacial silver and Jade aurora nebulae](docs/end-palettes.jpg)
+
+*End sky → Nebula palette* · Ocean gold, Glacial silver and Jade aurora from left to right
+
+Both images use the Vesperveil End sky shaders, rendered offscreen with the Ultra profile and a smaller black hole on the cover
+
+## Performance profiles
+
+Start with **Medium** and try **Low** if the frame rate drops in forests or near water
+
+| Profile | Shadows | Main changes |
+| --- | --- | --- |
+| Potato | Off | Simple clouds, no bloom or screen space reflections |
+| Low | 512 px · 64 blocks | Adds shadows, bloom and screen space reflections |
+| Medium · Default | 512 px · 96 blocks | Volumetric clouds and lighting, ambient occlusion and temporal anti-aliasing |
+| High | 1024 px · 128 blocks | More samples for clouds and reflections |
+| Ultra | 2048 px · 160 blocks | Rough reflections and the most detailed End sky |
+
+## Fine tuning
+
+| Shader pack settings | Try this |
+| --- | --- |
+| Water & reflections | Keep **Ripple spacing** at `1.50` for broad waves or return to `1.00` for tighter ripples, then adjust **Water reflection** independently |
+| Biomes | Increase **Biome blend time** for gentler transitions at biome borders |
+| Light shafts & fog | Lower **Radial rays** to soften sunlight through trees |
+| Quick settings | Adjust **Emissive Ores**, **Nether portal shimmer** and **End portal dust** separately |
+| End sky | Set **Black hole elevation** and **White hole distortion** to taste |
+
+## AI-assisted development
+
+LanRhyme sets the visual direction and evaluates the results in game, using AI tools including OpenAI Codex to help write and review GLSL, test rendering and prepare documentation
+
+## Credits and license
+
+Based on **Super Duper Vanilla v1.3.8** · Copyright (C) 2023 Eldeston
+
+Distributed under the [FlameRender (C) Studios License v1.6](LICENSE) · See section 1.4 for redistribution of modified versions
+
+Additional credits in the shader sources include Capt Tatsu, Belmu, Jessie, Null, Emin, LVutner and DrDesten
