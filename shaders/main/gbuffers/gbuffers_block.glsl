@@ -147,9 +147,6 @@
 
     uniform float fragmentFrameTime;
 
-    uniform float near;
-
-    uniform sampler2D depthtex0;
     uniform sampler2D gtexture;
 
     #ifndef FORCE_DISABLE_WEATHER
@@ -203,57 +200,20 @@
 
     #include "/lib/lighting/complexShadingForward.glsl"
 
-    const vec3 AG_EP_PAL[5] = vec3[](
-        vec3(0.05, 0.34, 0.42),
-        vec3(0.10, 0.26, 0.58),
-        vec3(0.08, 0.50, 0.46),
-        vec3(0.36, 0.24, 0.68),
-        vec3(0.28, 0.62, 0.92)
-    );
-    float agEndStarLayer(in vec3 dir, in float scale, in float seed){
-        vec3 p = dir * scale;
-        vec3 i = floor(p);
-        vec3 f = p - i - 0.5;
-        vec3 h = fract((i + seed) * vec3(443.897, 441.423, 437.195));
-        h += dot(h, h.yzx + 19.19);
-        vec2 r = fract((h.xx + h.yz) * h.zy);
-        float m = smoothstep(0.968, 0.996, r.x);
-        float d = saturate(1.0 - dot(f, f) * 14.0);
-        return m * d * d * (0.45 + 0.55 * r.y);
-    }
+    #include "/lib/surface/endPortal.glsl"
 
     void main(){
-        // True 3D view-ray deep-space End portal (zero texture dependency).
         if(blockEntityId == 12000){
-            float agEPBack = texelFetch(depthtex0, ivec2(gl_FragCoord.xy), 0).x;
-            float blockDepth = near / max(1.0 - gl_FragCoord.z, 0.000001) - near / max(1.0 - agEPBack, 0.000001);
-            vec3 agEDir = fastNormalize(vertexFeetPlayerPos);
-            float agET = fragmentFrameTime * 0.035;
-            // Smooth drifting cyan/teal/indigo nebula veil.
-            float agNeb1 = sin(agEDir.x * 5.2 + agET * 1.1) * cos(agEDir.z * 4.8 - agET * 0.8);
-            float agNeb2 = sin((agEDir.x - agEDir.z) * 7.5 - agET * 0.7 + agEDir.y * 3.0);
-            float agNebM = saturate(agNeb1 * 0.45 + agNeb2 * 0.40 + 0.30);
-            vec3 agEPCol = vec3(0.002, 0.007, 0.012);
-            agEPCol += mix(vec3(0.005, 0.028, 0.042), vec3(0.024, 0.018, 0.058), saturate(agNeb2 * 0.5 + 0.5)) * (agNebM * 0.85);
-            // 5 true 3D spherical parallax star layers slowly rotating at different depths.
-            for(int li = 0; li < 5; li++){
-                float lf = float(li);
-                float ang = agET * (0.45 + lf * 0.32) + lf * 1.17;
-                float c = cos(ang), si = sin(ang);
-                vec3 rDir = vec3(agEDir.x * c - agEDir.z * si, agEDir.y, agEDir.x * si + agEDir.z * c);
-                float st = agEndStarLayer(rDir, 42.0 + lf * 26.0, lf * 13.7);
-                agEPCol += AG_EP_PAL[li] * (st * (0.85 + lf * 0.25));
-            }
-            float agEPEdge = exp2(min(blockDepth + 0.0625, 0.0) * 8.0);
-            agEPCol += vec3(0.015, 0.09, 0.14) * (agEPEdge * 0.35);
-            sceneColOut = vec4(agEPCol, 1.0);
-            normalDataOut = vec3(0);
-            materialDataOut = vec3(0, 0, 0.5);
+            vec3 ray = fastNormalize(vertexFeetPlayerPos);
+            sceneColOut = vec4(vvEndPortal(ray,vertexWorldPos,fragmentFrameTime),1.0);
+            normalDataOut = vec3(0.0);
+            albedoDataOut = vec3(0.0);
+            materialDataOut = vec3(0.0,0.0,0.5);
             return;
         }
 
-	    // Declare materials
-	    dataPBR material;
+        // Declare materials
+        dataPBR material;
         getPBR(material, blockEntityId);
 
         // Convert to linear space

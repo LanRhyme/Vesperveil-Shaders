@@ -266,8 +266,22 @@
         return h;
     }
 
+    #include "/lib/surface/netherPortal.glsl"
+
     void main(){
-	    // Declare materials
+        // The emissive portal needs neither wetness nor screen-space reflections.
+        if(blockId == 12102){
+            vec4 source = texture(gtexture,texCoord);
+            if(source.a < ALPHA_THRESHOLD) discard;
+            source.rgb *= vertexColor;
+            sceneColOut = vvNetherPortal(source,vertexWorldPos,TBN[2],fragmentFrameTime);
+            normalDataOut = TBN[2];
+            albedoDataOut = vec3(0.0);
+            materialDataOut = vec3(0.0,0.0,0.5);
+            return;
+        }
+
+        // Declare materials
 	    dataPBR material;
         getPBR(material, blockId);
 
@@ -276,7 +290,7 @@
             // Not great, but plausible for most scenarios
             float agBack = texelFetch(depthtex1,ivec2(gl_FragCoord.xy),0).x;
             float blockDepth = min(0.0, near / max(1.0 - gl_FragCoord.z,0.000001) - near / max(1.0-agBack,0.000001));
-            // Get the depth outline for the end portal
+            // Depth outline for water and translucent mod portals
             float edgeBrightness = exp2((blockDepth + 0.0625) * 8.0);
 
             // Water (4-octave organic smooth-filtered noisetex.y waves + Nyquist anti-Moire)
@@ -348,9 +362,8 @@
                 #endif
             }
 
-            // Nether portal
+            // Preserve the material of mod portals sharing ID 12100.
             else {
-                // Clean vanilla-preserving Nether portal amethyst glow (no Voronoi bubble static).
                 float agPL = dot(material.albedo.rgb, vec3(0.299, 0.587, 0.114));
                 float agPulse = 0.92 + 0.08 * sin(fragmentFrameTime * 2.2);
                 vec3 agPCol = pow(max(material.albedo.rgb, vec3(0.001)), vec3(1.22)) * 1.05;

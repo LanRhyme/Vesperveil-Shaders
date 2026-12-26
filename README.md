@@ -24,13 +24,14 @@ Modified by **LanRhyme**, based on **Super Duper Vanilla** created by **Eldeston
 ### The End
 - Drifting blue and teal nebulae with golden ridges, dark dust lanes and clustered stars
 - A black hole 10° above the southern horizon with a faint rim, a secondary lensed arc and rotating dust inspired by LanRhyme’s homepage
-- A circular white hole 25° above the northern horizon refracts the background and releases drifting filaments and stardust
+- A white hole 25° above the northern horizon bends nearby stars and gas around a circular core, with independent controls for distortion and speed
 - A luminous knot falls into the black hole every 20 seconds, followed three seconds later by a pulse in the north
 - Nebula speed controls independent layers of drifting gas and dust, while Linked pulse controls the paired event
 - Choose Ocean gold, Glacial silver or Jade aurora in End sky and adjust the elevation or disk quality independently
 - Self-contained 3D spherical parallax End Portal and glowing amethyst Nether Portal
 
 ### Materials and Performance
+- Integrated PBR gives obsidian a dark, rough surface with sharper reflections on light facets
 - Selective emissive ores with stone and netherrack rejection, adjustable via the `Emissive Ores` slider
 - Rendering optimizations
   - Bloom passes cropped to active tile bounds (~90% fewer shaded pixels) with exact 3-tap bilinear Gaussian filtering

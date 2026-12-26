@@ -166,6 +166,13 @@ void getPBR(inout dataPBR material, in int id){
             // Polished blocks
             else if(id == 12503) material.smoothness = maxOf(material.albedo.rgb) * 0.9;
 
+            // Obsidian keeps the default dielectric F0. Reserve sharp glints
+            // for the light fracture faces and leave the dark matrix rough.
+            else if(id == 12504){
+                float facet = smoothstep(0.065,0.26,dot(material.albedo.rgb,vec3(0.28,0.52,0.20)));
+                material.smoothness = mix(0.20,0.63,facet*facet);
+            }
+
             /// -------------------------------- /// Ores /// -------------------------------- ///
 
             // Crystals
