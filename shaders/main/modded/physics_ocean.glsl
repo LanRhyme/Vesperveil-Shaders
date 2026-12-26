@@ -39,17 +39,10 @@
     #endif
     
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
     #ifdef WATER_ANIMATION
-        uniform float vertexFrameTime;
-
         #include "/lib/vertex/waveWater.glsl"
     #endif
 
@@ -144,7 +137,6 @@
     uniform int isEyeInWater;
 
     uniform float nightVision;
-    uniform float lightningFlash;
 
     uniform sampler2D gtexture;
 
@@ -152,19 +144,10 @@
         uniform float rainStrength;
     #endif
 
-    #if defined SHADOW_FILTER && ANTI_ALIASING >= 2
-        uniform float frameFract;
-    #endif
-
     #if defined WATER_STYLIZE_ABSORPTION || defined WATER_FOAM
         uniform float near;
 
         uniform sampler2D depthtex1;
-    #endif
-
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float twilightPhase;
     #endif
 
     #ifdef WORLD_VANILLA_FOG_COLOR
@@ -174,8 +157,6 @@
     #ifdef WORLD_CUSTOM_SKYLIGHT
         const float eyeBrightFact = WORLD_CUSTOM_SKYLIGHT;
     #else
-        uniform float eyeSkylight;
-        
         float eyeBrightFact = eyeSkylight;
     #endif
 
@@ -198,8 +179,6 @@
     #include "/lib/utility/noiseFunctions.glsl"
 
     #if defined WATER_NORMAL || defined WATER_NOISE
-        uniform float fragmentFrameTime;
-
         #include "/lib/surface/water.glsl"
     #endif
 

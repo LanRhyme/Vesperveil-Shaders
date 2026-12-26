@@ -20,7 +20,6 @@
         flat out mat3 agCurToPrevRot;
         flat out vec3 agCurToPrevHand;
         flat out vec3 agCurToPrevWorld;
-        uniform vec3 camPosDelta;
         uniform mat4 gbufferModelViewInverse;
         uniform mat4 gbufferPreviousModelView;
     #endif
@@ -49,11 +48,11 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4 */
+    /* DRAWBUFFERS:4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
     #if (defined PREVIOUS_FRAME && (defined SSR || defined SSGI)) || ANTI_ALIASING >= 2
-        /* RENDERTARGETS: 4,5 */
+        /* DRAWBUFFERS:45 */
         #ifdef AUTO_EXPOSURE
             out vec4 temporalDataOut; // colortex5
         #else
@@ -79,7 +78,6 @@
 
     #if ANTI_ALIASING >= 2
         uniform vec3 cameraPosition;
-        uniform vec3 camPosDelta;
 
         uniform mat4 gbufferModelViewInverse;
         uniform mat4 gbufferPreviousModelView;

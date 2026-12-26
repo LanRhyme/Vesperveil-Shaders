@@ -32,7 +32,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4 */
+    /* DRAWBUFFERS:4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
     uniform sampler2D colortex4;
@@ -41,7 +41,6 @@
         noperspective in vec2 texCoord;
 
         uniform vec3 cameraPosition;
-        uniform vec3 camPosDelta;
 
         uniform mat4 gbufferModelViewInverse;
         uniform mat4 gbufferPreviousModelView;

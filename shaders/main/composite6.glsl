@@ -31,7 +31,6 @@
     #if defined BLOOM && WORLD_ID == 0
         flat out float agOFogScale;
         #if !defined FORCE_DISABLE_DAY_CYCLE && !defined FORCE_DISABLE_WEATHER && !defined LENS_FLARE
-            uniform float dayCycle;
             uniform float rainStrength;
         #endif
     #endif
@@ -45,11 +44,6 @@
 
         #ifndef FORCE_DISABLE_WEATHER
             uniform float rainStrength;
-        #endif
-
-        #ifndef FORCE_DISABLE_DAY_CYCLE
-            uniform float dayCycle;
-            uniform float twilightPhase;
         #endif
 
         #include "/lib/utility/projectionFunctions.glsl"
@@ -111,11 +105,11 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 3 */
+    /* DRAWBUFFERS:3 */
     layout(location = 0) out vec3 postColOut; // colortex3
 
     #ifdef AUTO_EXPOSURE
-        /* RENDERTARGETS: 3,5 */
+        /* DRAWBUFFERS:35 */
         layout(location = 1) out vec4 temporalDataOut; // colortex5
     #endif
 
@@ -143,9 +137,6 @@
     #endif
 
     #ifdef BLOOM
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         uniform sampler2D colortex0;
         #if WORLD_ID == -1 || WORLD_ID == 0
             uniform float far;
@@ -170,7 +161,6 @@
 
     #if defined LENS_FLARE && defined WORLD_LIGHT
         uniform float blindness;
-        uniform float darknessFactor;
 
         uniform float aspectRatio;
 

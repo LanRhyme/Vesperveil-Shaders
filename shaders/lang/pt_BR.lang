@@ -7,7 +7,7 @@
     profile.HIGH = Alto
     profile.ULTRA = Ultra
 
-screen.DEBUG = Vesperveil v1.0.0
+screen.DEBUG = Vesperveil v1.0.1
     screen.DEBUG.comment = Vesperveil Shaders por §dLanRhyme§f§r, baseado em §2Eldeston§f§r (§9FlameRender Studios§r). §eClique em mim para abrir as configurações de depuração!
 
     option.COLOR_MODE = Modo de Cor

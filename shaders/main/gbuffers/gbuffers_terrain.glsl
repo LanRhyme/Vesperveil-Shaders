@@ -44,17 +44,10 @@
     #endif
 
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
     #ifdef TERRAIN_ANIMATION
-        uniform float vertexFrameTime;
-
         attribute vec3 at_midBlock;
 
         #include "/lib/vertex/waveTerrain.glsl"
@@ -141,7 +134,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4,1,2,3 */
+    /* DRAWBUFFERS:4123 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
     layout(location = 1) out vec3 normalDataOut; // colortex1
     layout(location = 2) out vec3 albedoDataOut; // colortex2
@@ -172,21 +165,11 @@
     uniform int isEyeInWater;
 
     uniform float nightVision;
-    uniform float lightningFlash;
 
     uniform sampler2D gtexture;
 
     #ifndef FORCE_DISABLE_WEATHER
         uniform float rainStrength;
-    #endif
-
-    #if defined SHADOW_FILTER && ANTI_ALIASING >= 2
-        uniform float frameFract;
-    #endif
-
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float twilightPhase;
     #endif
 
     #ifdef WORLD_VANILLA_FOG_COLOR
@@ -196,8 +179,6 @@
     #ifdef WORLD_CUSTOM_SKYLIGHT
         const float eyeBrightFact = WORLD_CUSTOM_SKYLIGHT;
     #else
-        uniform float eyeSkylight;
-        
         float eyeBrightFact = eyeSkylight;
     #endif
 
@@ -225,9 +206,6 @@
 
     #include "/lib/utility/noiseFunctions.glsl"
 
-    #if defined LAVA_NOISE || defined SCULK_NOISE
-        uniform float fragmentFrameTime;
-    #endif
     #ifdef LAVA_NOISE
         #include "/lib/surface/lava.glsl"
     #endif

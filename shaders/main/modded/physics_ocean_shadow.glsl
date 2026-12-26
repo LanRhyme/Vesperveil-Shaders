@@ -35,8 +35,6 @@
         #include "/lib/modded/physicsMod/physicsModVertex.glsl"
 
         #ifdef WATER_ANIMATION
-            uniform float vertexFrameTime;
-
             #include "/lib/vertex/waveWater.glsl"
         #endif
 
@@ -113,8 +111,6 @@
         uniform sampler2D gtexture;
         
         #if UNDERWATER_CAUSTICS != 0 && defined SHADOW_COLOR
-            uniform float fragmentFrameTime;
-
             #if UNDERWATER_CAUSTICS == 1
                 uniform int isEyeInWater;
             #endif

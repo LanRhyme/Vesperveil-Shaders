@@ -27,11 +27,6 @@
         uniform mat4 gbufferModelViewInverse;
 
         #if ANTI_ALIASING == 2
-            uniform int frameMod;
-
-            uniform float pixelWidth;
-            uniform float pixelHeight;
-
             #include "/lib/utility/taaJitter.glsl"
         #endif
 
@@ -66,18 +61,12 @@
             discard; return;
         }
     #else
-        /* RENDERTARGETS: 4 */
+        /* DRAWBUFFERS:4 */
         layout(location = 0) out vec3 sceneColOut; // colortex4
 
         in float cloudGradient;
 
         uniform float nightVision;
-        uniform float lightningFlash;
-
-        #ifndef FORCE_DISABLE_DAY_CYCLE
-            uniform float dayCycle;
-            uniform float twilightPhase;
-        #endif
 
         #ifdef WORLD_VANILLA_FOG_COLOR
             uniform vec3 fogColor;

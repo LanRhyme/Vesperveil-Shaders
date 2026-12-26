@@ -32,16 +32,13 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 3 */
+    /* DRAWBUFFERS:3 */
     layout(location = 0) out vec3 postColOut; // colortex3
 
     uniform sampler2D colortex3;
 
     #if ANTI_ALIASING == 1 || ANTI_ALIASING == 3
         noperspective in vec2 texCoord;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
 
         #include "/lib/antialiasing/fxaa.glsl"
     #endif

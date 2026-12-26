@@ -18,13 +18,10 @@
     flat out float glintStrength;
 
     uniform ivec2 eyeBrightnessSmooth;
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycleAdjust;
-    #endif
 
     out vec2 texCoord;
 
-    #ifdef WORLD_CURVATURE
+    #if defined WORLD_CURVATURE && defined MC_RENDER_STAGE_HAND_SOLID && defined MC_RENDER_STAGE_TERRAIN_TRANSLUCENT
         uniform mat4 gbufferModelView;
         uniform mat4 gbufferModelViewInverse;
 
@@ -32,11 +29,6 @@
     #endif
 
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
@@ -57,7 +49,7 @@
         // Get vertex view position
         vec3 vertexViewPos = mat3(gl_ModelViewMatrix) * gl_Vertex.xyz + gl_ModelViewMatrix[3].xyz;
 
-	    #ifdef WORLD_CURVATURE
+	    #if defined WORLD_CURVATURE && defined MC_RENDER_STAGE_HAND_SOLID && defined MC_RENDER_STAGE_TERRAIN_TRANSLUCENT
             // This is because world curvature isn't applied to the player hand
             if(renderStage != MC_RENDER_STAGE_HAND_SOLID && renderStage != MC_RENDER_STAGE_TERRAIN_TRANSLUCENT){
                 // Get vertex eye player position
@@ -90,7 +82,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4 */
+    /* DRAWBUFFERS:4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
     flat in float glintStrength;

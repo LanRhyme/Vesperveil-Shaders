@@ -16,21 +16,23 @@
 
 #ifdef VERTEX
     flat out vec4 vertexColor;
+    #if !defined MC_RENDER_STAGE_SUN || !defined MC_RENDER_STAGE_MOON
+        flat out float discHeight;
+    #endif
 
     out vec2 texCoord;
 
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
     void main(){
         // Get vertex color
         vertexColor = gl_Color;
+        #if !defined MC_RENDER_STAGE_SUN || !defined MC_RENDER_STAGE_MOON
+            // Vanilla draws the two celestial quads at local Y = +100 and -100.
+            discHeight = gl_Vertex.y;
+        #endif
         // Get buffer texture coordinates
         texCoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
 
@@ -55,17 +57,17 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4 */
+    /* DRAWBUFFERS:4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
     flat in vec4 vertexColor;
 
     in vec2 texCoord;
 
-    uniform int renderStage;
-
-    #if WORLD_SUN_MOON == 1 && SUN_MOON_TYPE == 2 && defined WORLD_LIGHT && !defined FORCE_DISABLE_DAY_CYCLE
-        uniform float twilightPhase;
+    #if defined MC_RENDER_STAGE_SUN && defined MC_RENDER_STAGE_MOON
+        uniform int renderStage;
+    #else
+        flat in float discHeight;
     #endif
 
     uniform sampler2D gtexture;
@@ -77,24 +79,32 @@
         // Alpha test, discard and return immediately
         if(albedo.a < ALPHA_THRESHOLD){ discard; return; }
 
+        #if defined MC_RENDER_STAGE_SUN && defined MC_RENDER_STAGE_MOON
+            bool isSun = renderStage == MC_RENDER_STAGE_SUN;
+            bool isMoon = renderStage == MC_RENDER_STAGE_MOON;
+        #else
+            bool isSun = discHeight == 100.0;
+            bool isMoon = discHeight == -100.0;
+        #endif
+
         #if WORLD_SUN_MOON == 1 && SUN_MOON_TYPE == 2 && defined WORLD_LIGHT && !defined FORCE_DISABLE_DAY_CYCLE
             // Detect sun
-            if(renderStage == MC_RENDER_STAGE_SUN){
+            if(isSun){
                 // Convert to linear space
                 sceneColOut = toLinear(albedo.rgb * albedo.a) * SUN_COL_DATA_BLOCK * sunMoonIntensitySqrd;
                 return;
             }
 
             // Detect moon
-            if(renderStage == MC_RENDER_STAGE_MOON){
+            if(isMoon){
                 // Convert to linear space
                 sceneColOut = toLinear(albedo.rgb * albedo.a) * MOON_COL_DATA_BLOCK * sunMoonIntensitySqrd;
                 return;
             }
         #else
             // Otherwise BEGONE
-            if(renderStage == MC_RENDER_STAGE_SUN){ discard; return; }
-            if(renderStage == MC_RENDER_STAGE_MOON){ discard; return; }
+            if(isSun){ discard; return; }
+            if(isMoon){ discard; return; }
         #endif
 
         // Otherwise calculate skybox

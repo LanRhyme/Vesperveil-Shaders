@@ -25,11 +25,6 @@
     #endif
 
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
@@ -72,7 +67,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4,3 */
+    /* DRAWBUFFERS:43 */
     layout(location = 0) out vec4 sceneColOut; // colortex4
     layout(location = 1) out vec3 materialDataOut; // colortex3
 

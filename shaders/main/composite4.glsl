@@ -33,7 +33,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 0 */
+    /* DRAWBUFFERS:0 */
     layout(location = 0) out vec3 bloomColOut; // colortex0
 
     #ifdef BLOOM
@@ -41,8 +41,6 @@
         const bool colortex4MipmapEnabled = true;
 
         noperspective in vec2 texCoord;
-
-        uniform float pixelWidth;
 
         uniform sampler2D colortex4;
 

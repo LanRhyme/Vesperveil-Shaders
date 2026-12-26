@@ -33,12 +33,11 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 0 */
+    /* DRAWBUFFERS:0 */
     layout(location = 0) out vec3 bloomColOut; // colortex0
 
     #ifdef BLOOM
         noperspective in vec2 texCoord;
-        uniform float pixelHeight;
         uniform sampler2D colortex0;
     #endif
 

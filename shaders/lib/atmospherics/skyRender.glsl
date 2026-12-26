@@ -81,14 +81,6 @@ float getSunMoonShape(in vec2 skyPos){
 
 #endif
 
-#if WORLD_ID == -1
-    uniform float agNWastes;
-    uniform float agNWarped;
-    uniform float agNCrimson;
-    uniform float agNSoul;
-    uniform float agNBasalt;
-#endif
-
 vec3 getSkyBasic(in float nEyePlayerPosY, in float skyPosZ){
     // Apply ambient lighting with sky col (not realistic I know)
     #if WORLD_ID == 1

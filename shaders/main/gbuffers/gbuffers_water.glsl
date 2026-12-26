@@ -43,17 +43,10 @@
     #endif
     
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
 
     #ifdef WATER_ANIMATION
-        uniform float vertexFrameTime;
-
         #include "/lib/vertex/waveWater.glsl"
     #endif
 
@@ -139,7 +132,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4,1,2,3 */
+    /* DRAWBUFFERS:4123 */
     layout(location = 0) out vec4 sceneColOut; // colortex4
     layout(location = 1) out vec3 normalDataOut; // colortex1
     layout(location = 2) out vec3 albedoDataOut; // colortex2
@@ -167,7 +160,6 @@
     uniform int isEyeInWater;
 
     uniform float nightVision;
-    uniform float lightningFlash;
 
     uniform float near;
 
@@ -178,15 +170,6 @@
         uniform float rainStrength;
     #endif
 
-    #if defined SHADOW_FILTER && ANTI_ALIASING >= 2
-        uniform float frameFract;
-    #endif
-
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float twilightPhase;
-    #endif
-
     #ifdef WORLD_VANILLA_FOG_COLOR
         uniform vec3 fogColor;
     #endif
@@ -194,8 +177,6 @@
     #ifdef WORLD_CUSTOM_SKYLIGHT
         const float eyeBrightFact = WORLD_CUSTOM_SKYLIGHT;
     #else
-        uniform float eyeSkylight;
-        
         float eyeBrightFact = eyeSkylight;
     #endif
 
@@ -228,11 +209,7 @@
     #include "/lib/utility/noiseFunctions.glsl"
 
     #if defined WATER_NORMAL || defined WATER_NOISE
-        uniform float fragmentFrameTime;
-
         #include "/lib/surface/water.glsl"
-    #else
-        uniform float fragmentFrameTime;
     #endif
 
     #if defined ENVIRONMENT_PBR && !defined FORCE_DISABLE_WEATHER
@@ -358,6 +335,12 @@
                 material.metallic = 0.02;
 
                 float depthBrightness = exp2(blockDepth * 0.35);
+                // Iris 1.4.5 discovers water controls only in the vanilla passes.
+                #if MC_VERSION == 11605
+                    #ifndef WATER_STYLIZE_ABSORPTION
+                        depthBrightness = 1.0;
+                    #endif
+                #endif
                 vec3 agBio = mix(vec3(1.0), saturate(vertexColor * 1.15), 0.35);
                 #if WORLD_ID == 0
                     material.albedo.rgb = mix(vec3(0.03, 0.14, 0.22), vec3(0.12, 0.36, 0.42), depthBrightness) * agBio;
@@ -367,6 +350,14 @@
                 #else
                     material.albedo.rgb = mix(vec3(0.08, 0.14, 0.22), vec3(0.24, 0.36, 0.48), depthBrightness);
                     if(isEyeInWater == 0) material.albedo.a = saturate(0.24 + (1.0 - depthBrightness) * 0.56);
+                #endif
+
+                #if MC_VERSION == 11605
+                    #ifdef WATER_NOISE
+                        float cells = getCellNoise(agWCoord / float(WATER_TILE_SIZE));
+                        material.albedo.rgb *= mix(1.0, squared(0.128 + cells * 0.5), agNyq.x);
+                    #endif
+                    material.albedo.rgb *= WATER_BRIGHTNESS;
                 #endif
 
                 #ifdef WATER_FOAM

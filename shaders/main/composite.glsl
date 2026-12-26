@@ -40,11 +40,6 @@
         uniform float rainStrength;
     #endif
 
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float twilightPhase;
-    #endif
-
     #ifdef WORLD_VANILLA_FOG_COLOR
         uniform vec3 fogColor;
     #endif
@@ -56,7 +51,6 @@
         #ifdef WORLD_CUSTOM_SKYLIGHT
             const float agVsEyeBright = WORLD_CUSTOM_SKYLIGHT;
         #else
-            uniform float eyeSkylight;
             float agVsEyeBright = eyeSkylight;
         #endif
     #endif
@@ -102,7 +96,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 4 */
+    /* DRAWBUFFERS:4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
     flat in vec3 skyCol;
@@ -128,14 +122,7 @@
 
     uniform int isEyeInWater;
 
-    uniform float borderFar;
-
     uniform float nightVision;
-    uniform float effectFactor;
-    uniform float lightningFlash;
-    uniform float darknessLightFactor;
-
-    uniform float fragmentFrameTime;
 
     uniform vec3 fogColor;
 
@@ -158,25 +145,14 @@
 
     uniform sampler2D depthtex0;
 
-    #if ANTI_ALIASING >= 2
-        uniform float frameFract;
-    #endif
-
     #ifndef FORCE_DISABLE_WEATHER
         uniform float rainStrength;
-    #endif
-
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float dayCycleAdjust;
     #endif
 
     #if CLOUD_TYPE != 0 && !defined FORCE_DISABLE_CLOUDS
         uniform sampler2D colortex0;
 
         #if CLOUD_TYPE == 2
-            uniform float volumetricCloudFar;
-
             #include "/lib/rayTracing/volumetricClouds.glsl"
         #endif
     #endif
@@ -194,16 +170,12 @@
     #ifdef WORLD_CUSTOM_SKYLIGHT
         const float eyeBrightFact = WORLD_CUSTOM_SKYLIGHT;
     #else
-        uniform float eyeSkylight;
-        
         float eyeBrightFact = eyeSkylight;
     #endif
 
     #include "/lib/utility/projectionFunctions.glsl"
 
     #if (defined SSR || defined SSGI) && defined PREVIOUS_FRAME
-        uniform vec3 camPosDelta;
-
         uniform mat4 gbufferPreviousModelView;
         uniform mat4 gbufferPreviousProjection;
 

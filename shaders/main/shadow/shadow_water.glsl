@@ -30,8 +30,6 @@
         #endif
 
         #ifdef WATER_ANIMATION
-            uniform float vertexFrameTime;
-
             #include "/lib/vertex/waveWater.glsl"
         #endif
 
@@ -93,7 +91,7 @@
 
 #ifdef FRAGMENT
     #ifdef WORLD_LIGHT
-        /* RENDERTARGETS: 0 */
+        /* DRAWBUFFERS:0 */
         layout(location = 0) out vec3 shadowColOut; // colortex0
 
         flat in int blockId;
@@ -106,8 +104,6 @@
         uniform sampler2D gtexture;
         
         #if UNDERWATER_CAUSTICS != 0 && defined SHADOW_COLOR
-            uniform float fragmentFrameTime;
-
             #if UNDERWATER_CAUSTICS == 1
                 uniform int isEyeInWater;
             #endif

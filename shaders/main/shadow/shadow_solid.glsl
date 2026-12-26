@@ -22,8 +22,6 @@
         #endif
 
         #ifdef TERRAIN_ANIMATION
-            uniform float vertexFrameTime;
-
             uniform vec3 cameraPosition;
 
             attribute vec3 at_midBlock;
@@ -75,7 +73,7 @@
 
 #ifdef FRAGMENT
     #ifdef WORLD_LIGHT
-        /* RENDERTARGETS: 0 */
+        /* DRAWBUFFERS:0 */
         layout(location = 0) out vec3 shadowColOut; // colortex0
 
         void main(){

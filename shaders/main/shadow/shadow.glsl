@@ -23,7 +23,9 @@
         out vec2 texCoord;
         out vec2 waterNoiseUv;
 
-        uniform int renderStage;
+        #ifdef MC_RENDER_STAGE_ENTITIES
+            uniform int renderStage;
+        #endif
 
         uniform vec3 cameraPosition;
 
@@ -31,10 +33,6 @@
 
         #if defined TERRAIN_ANIMATION || defined WATER_ANIMATION || defined WORLD_CURVATURE
             uniform mat4 shadowModelView;
-        #endif
-
-        #if defined TERRAIN_ANIMATION || defined WATER_ANIMATION
-            uniform float vertexFrameTime;
         #endif
 
         #ifdef TERRAIN_ANIMATION
@@ -99,9 +97,10 @@
             // Apply shadow distortion
             gl_Position.xyz = vec3(gl_Position.xy / (length(gl_Position.xy) + 0.1), gl_Position.z * 0.2);
 
-            // Fix for dragon death beams rendering in shadow
-            // SOMEBODY FIX THIS INCONSISTENCY MY EYES ARE ITCHY
-            if(renderStage == MC_RENDER_STAGE_ENTITIES && length(gl_Normal) == 1) gl_Position = vec4(-10);
+            // Only stage-aware loaders can distinguish dragon beams from terrain.
+            #ifdef MC_RENDER_STAGE_ENTITIES
+                if(renderStage == MC_RENDER_STAGE_ENTITIES && length(gl_Normal) == 1) gl_Position = vec4(-10);
+            #endif
         }
     #else
         void main(){
@@ -114,7 +113,7 @@
 
 #ifdef FRAGMENT
     #ifdef WORLD_LIGHT
-        /* RENDERTARGETS: 0 */
+        /* DRAWBUFFERS:0 */
         layout(location = 0) out vec3 shadowColOut; // colortex0
 
         flat in int blockId;
@@ -127,8 +126,6 @@
         uniform sampler2D gtexture;
         
         #if UNDERWATER_CAUSTICS != 0 && defined SHADOW_COLOR
-            uniform float fragmentFrameTime;
-
             #if UNDERWATER_CAUSTICS == 1
                 uniform int isEyeInWater;
             #endif

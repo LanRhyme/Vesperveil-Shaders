@@ -10,7 +10,7 @@ profile.MEDIUM = Medium (Default)
 profile.HIGH = High
 profile.ULTRA = Ultra
 
-screen.DEBUG = Vesperveil v1.0.0
+screen.DEBUG = Vesperveil v1.0.1
 screen.DEBUG.comment = §bVesperveil Shaders by §dLanRhyme§f§r, based on §2Eldeston§f§r (§9FlameRender Studios§r). §eClick me to open shader debug settings! Contains color mode and noise speed options.
     option.COLOR_MODE = Color mode
     option.COLOR_MODE.comment = Changes albedo color mode.

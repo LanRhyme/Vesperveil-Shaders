@@ -32,7 +32,7 @@
 /// -------------------------------- /// Fragment Shader /// -------------------------------- ///
 
 #ifdef FRAGMENT
-    /* RENDERTARGETS: 2 */
+    /* DRAWBUFFERS:2 */
     #ifdef SSAO
         layout(location = 0) out vec4 albedoDataOut; // colortex2
     #else
@@ -59,10 +59,6 @@
         uniform sampler2D colortex1;
 
         uniform sampler2D depthtex0;
-
-        #if ANTI_ALIASING >= 2
-            uniform float frameFract;
-        #endif
 
         #include "/lib/utility/projectionFunctions.glsl"
         #include "/lib/utility/noiseFunctions.glsl"

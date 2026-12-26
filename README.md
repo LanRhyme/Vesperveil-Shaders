@@ -1,24 +1,31 @@
 # ![Vesperveil Shaders — Sunset through the trees beside an Overworld river](docs/cover.jpg)
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip"><strong>Download v1.0.0 ZIP</strong></a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.1/Vesperveil-Shaders-v1.0.1.zip"><strong>Download v1.0.1 ZIP</strong></a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
 </p>
 
-**Vesperveil Shaders** is a lightweight shader pack for Minecraft Java Edition and Iris, built for survival play with soft light, clear shallows and a changing night sky
+**Vesperveil Shaders** is a lightweight shader pack for Minecraft Java Edition with Iris or OptiFine, built for survival play with soft light, clear shallows and a changing night sky
 
 Modified by **LanRhyme** from [Super Duper Vanilla](https://github.com/Eldeston/Super-Duper-Vanilla) by **Eldeston** of **FlameRender Studios**
 
 ## Installation
 
-Tested with Minecraft Java **1.21.11**, [Iris](https://irisshaders.dev/) **1.10.8** and Sodium · Requires OpenGL **3.3** or newer
+The same ZIP was tested in the Overworld, Nether and End with the combinations below · Requires OpenGL **3.3** or newer
 
-1) Open **Options → Video Settings → Shader Packs** in Minecraft with Iris enabled
+| Loader | Tested Minecraft Java versions |
+| --- | --- |
+| [Iris](https://irisshaders.dev/) + Sodium | 1.16.5, 1.21.1, 1.21.5, 1.21.11, 26.1.2, 26.2 |
+| [OptiFine](https://optifine.net/) | 1.8.9 HD U M6 pre2, 1.12.2 HD U G5, 1.16.5 HD U G8 |
+
+Minecraft 1.16.5 and earlier use a single Nether palette · Overworld lighting transitions across 54 biomes require Minecraft 1.21.4 or newer
+
+1) Open **Options → Video Settings** and choose **Shader Packs** in Iris or **Shaders** in OptiFine
 2) Open the shader pack folder and choose the matching installation method below
 3) Select the **Vesperveil** folder or ZIP in the pack list and apply the change
 
 | Download | What goes in `shaderpacks/` |
 | --- | --- |
-| [Vesperveil Shaders v1.0.0](https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip) | Place the ZIP directly in `shaderpacks/` without extracting it |
+| [Vesperveil Shaders v1.0.1](https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.1/Vesperveil-Shaders-v1.0.1.zip) | Place the ZIP directly in `shaderpacks/` without extracting it |
 | [Source ZIP from GitHub](https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip) | Extract once and copy the folder that directly contains `shaders/` and `LICENSE` |
 
 <details>
@@ -38,7 +45,7 @@ The resulting `dist/Vesperveil-Shaders-local.zip` includes the shaders, both gui
 
 - **Overworld** — Light shafts fade with the sun, fog and ambient color blend across 54 biomes on Minecraft 1.21.4 and newer, and stars appear against a faint Milky Way
 - **Water and rain** — Look down to see the riverbed or across the surface to catch reflections of the banks, with small glints on wave crests and scattered puddles on wet stone
-- **Nether** — Each of the five biomes has its own fog and lighting, with exposure tuned to keep fortress walls visible beside lava lakes
+- **Nether** — On the tested 1.21 and 26 releases, each of the five biomes has its own fog and lighting, with exposure tuned to keep fortress walls visible beside lava lakes
 - **The End** — Face south to watch a bright knot spiral into the black hole, then turn north to catch the answering pulse from the white hole
 
 ![The white hole against the Ocean gold, Glacial silver and Jade aurora nebulae](docs/end-palettes.jpg)

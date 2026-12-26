@@ -1,12 +1,5 @@
 uniform int heldBlockLightValue;
 uniform int heldBlockLightValue2;
-#if WORLD_ID == -1
-    uniform float agNWastes;
-    uniform float agNWarped;
-    uniform float agNCrimson;
-    uniform float agNSoul;
-    uniform float agNBasalt;
-#endif
 
 vec3 complexShadingForward(in dataPBR material){
 	// Get block light squared

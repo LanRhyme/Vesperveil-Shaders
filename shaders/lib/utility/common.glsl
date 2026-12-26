@@ -5,6 +5,8 @@
 #define TAU 6.28318531
 #define GOLDEN_RATIO 1.61803399
 
+#include "/lib/utility/packUniforms.glsl"
+
 // Certain RP artists mistakingly add additional alpha to nontranslucent textures
 #define ALPHA_THRESHOLD 0.1
 

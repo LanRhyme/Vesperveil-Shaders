@@ -25,18 +25,11 @@
         out vec2 texCoord;
 
         #if ANTI_ALIASING == 2
-            uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
             #include "/lib/utility/taaJitter.glsl"
         #endif
 
         #ifdef WEATHER_ANIMATION
             uniform float rainStrength;
-
-            uniform float vertexFrameTime;
 
             uniform vec3 cameraPosition;
 
@@ -93,7 +86,7 @@
             discard; return;
         }
     #else
-        /* RENDERTARGETS: 4 */
+        /* DRAWBUFFERS:4 */
         layout(location = 0) out vec4 sceneColOut; // colortex4
 
         flat in float lmCoordX;
@@ -101,13 +94,8 @@
         in vec2 texCoord;
 
         uniform float nightVision;
-        uniform float lightningFlash;
 
         uniform sampler2D gtexture;
-
-        #ifndef FORCE_DISABLE_DAY_CYCLE
-            uniform float dayCycle;
-        #endif
 
         #ifdef WORLD_VANILLA_FOG_COLOR
             uniform vec3 fogColor;

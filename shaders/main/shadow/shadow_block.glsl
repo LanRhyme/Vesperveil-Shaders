@@ -73,7 +73,7 @@
 
 #ifdef FRAGMENT
     #ifdef WORLD_LIGHT
-        /* RENDERTARGETS: 0 */
+        /* DRAWBUFFERS:0 */
         layout(location = 0) out vec3 shadowColOut; // colortex0
 
         flat in int blockId;

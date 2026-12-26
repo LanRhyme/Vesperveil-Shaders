@@ -38,11 +38,6 @@
     #endif
 
     #if ANTI_ALIASING == 2
-        uniform int frameMod;
-
-        uniform float pixelWidth;
-        uniform float pixelHeight;
-
         #include "/lib/utility/taaJitter.glsl"
     #endif
     
@@ -119,15 +114,9 @@
     uniform float far;
 
     uniform float nightVision;
-    uniform float lightningFlash;
 
     #ifndef FORCE_DISABLE_WEATHER
         uniform float rainStrength;
-    #endif
-
-    #ifndef FORCE_DISABLE_DAY_CYCLE
-        uniform float dayCycle;
-        uniform float twilightPhase;
     #endif
 
     #ifdef WORLD_VANILLA_FOG_COLOR
@@ -137,8 +126,6 @@
     #ifdef WORLD_CUSTOM_SKYLIGHT
         const float eyeBrightFact = WORLD_CUSTOM_SKYLIGHT;
     #else
-        uniform float eyeSkylight;
-        
         float eyeBrightFact = eyeSkylight;
     #endif
 
@@ -155,8 +142,6 @@
     #include "/lib/utility/noiseFunctions.glsl"
 
     #ifdef LAVA_NOISE
-        uniform float fragmentFrameTime;
-
         #include "/lib/surface/lava.glsl"
     #endif
 
