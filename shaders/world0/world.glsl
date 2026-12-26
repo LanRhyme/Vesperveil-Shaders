@@ -6,6 +6,17 @@ allowing more compatibility for future worlds/dimensions and modded worlds/dimen
 // Initial dimension id
 #define WORLD_ID 0
 
+// Signed deltas keep missing biome uniforms neutral on older loaders.
+#ifdef VV_BIOMES
+    uniform vec3 vvBiomeRGB;
+    uniform float vvBiomeMist;
+    #define vvSkyTint (vec3(1.0) + vvBiomeRGB * VV_TINT)
+    #define vvFogGain (1.0 + vvBiomeMist * VV_FOG)
+#else
+    #define vvSkyTint vec3(1.0)
+    #define vvFogGain 1.0
+#endif
+
 // Enable if your world uses default shader lighting from the sun/moon
 #define WORLD_LIGHT
 // Enable sun/moon in your world. 1 for the standard sun and moon. 2 for the black hole.
@@ -29,7 +40,7 @@ allowing more compatibility for future worlds/dimensions and modded worlds/dimen
 // #define WORLD_CUSTOM_SKYLIGHT 1.00
 
 // Enable stars in your world
-#define WORLD_STARS toLinear(4.0 - dayCycle * 2.0)
+#define WORLD_STARS 1.0
 
 // If the world utilizes vanilla sky color
 // #define WORLD_VANILLA_FOG_COLOR
@@ -93,9 +104,9 @@ const vec3 skyTwilightColor = vec3(SKY0_TR, SKY0_TG, SKY0_TB) * (SKY0_TI * 0.003
 
 // Holds the data on how the light will change according to multiple environmental factors
 #define SUN_COL_DATA_BLOCK mix(lightTwilightColor, lightDayColor, twilightPhase)
-#define MOON_COL_DATA_BLOCK lightNightColor
+#define MOON_COL_DATA_BLOCK (lightNightColor * VV_MOON)
 
-#define LIGHT_COLOR_DATA_BLOCK0 (dayCycle > 1 ? mix(lightTwilightColor, lightDayColor, twilightPhase) : lightNightColor)
-#define LIGHT_COLOR_DATA_BLOCK1(S, M) (dayCycle > 1 ? S : M)
+#define LIGHT_COLOR_DATA_BLOCK0 LIGHT_COLOR_DATA_BLOCK1(SUN_COL_DATA_BLOCK, MOON_COL_DATA_BLOCK)
+#define LIGHT_COLOR_DATA_BLOCK1(S, M) mix(M, S, smoothstep(1.0 - VV_DUSK, 1.0 + VV_DUSK, dayCycle))
 
 #define SKY_COLOR_DATA_BLOCK lerp(skyNightColor, skyTwilightColor, skyDayColor, dayCycle)

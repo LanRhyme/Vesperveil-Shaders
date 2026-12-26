@@ -111,7 +111,7 @@ vec3 getSkyBasic(in float nEyePlayerPosY, in float skyPosZ){
         #else
             float lightDiffuse = pow(skyPosZ * skyPosZ, abs(nEyePlayerPosY) + 1.0);
             float diffuseCycleAdjust = dayCycleAdjust * lightDiffuse;
-            currSkyCol += skyPosZ > 0 ? sunCol * diffuseCycleAdjust : moonCol * (lightDiffuse * lightDiffuse * 0.28 * (1.0 - dayCycleAdjust));
+            currSkyCol += skyPosZ > 0 ? sunCol * diffuseCycleAdjust : moonCol * (lightDiffuse * lightDiffuse * VV_HALO * 0.28 * (1.0 - dayCycleAdjust));
         #endif
     #endif
 
@@ -122,6 +122,7 @@ vec3 getSkyBasic(in float nEyePlayerPosY, in float skyPosZ){
         float agLight = saturate(dayCycle * 0.72);
         vec3 agHaze = mix(vec3(0.006,0.011,0.025),vec3(0.64,0.79,1.00),agLight);
         agHaze = mix(agHaze,vec3(1.22,0.44,0.20),agSunset*(0.24+0.76*agForward));
+        agHaze *= vvSkyTint;
         currSkyCol = mix(currSkyCol,agHaze,0.61*agHorizon);
         currSkyCol += sunCol * (squared(squared(agForward)) * agHorizon * dayCycleAdjust * 0.19);
         vec3 agCloudy = mix(vec3(0.008,0.011,0.017),vec3(0.38,0.425,0.485),agLight);
@@ -142,7 +143,11 @@ vec3 getSkyBasic(in float nEyePlayerPosY, in float skyPosZ){
             + agNS * vec3(0.024, 0.078, 0.100)
             + agNB * vec3(0.22, 0.215, 0.220);
         float agNVert = mix(1.20, 0.64, smoothstep(-0.35, 0.55, nEyePlayerPosY));
-        currSkyCol = agNFogBase * agNVert + vec3(0.032, 0.010, 0.003) * (agNW + agNC * 0.5) * smoothstep(0.15, -0.55, nEyePlayerPosY);
+        currSkyCol = agNFogBase * agNVert + vec3(0.032, 0.010, 0.003) * (agNW + agNC * 0.5) * (1.0 - smoothstep(-0.55, 0.15, nEyePlayerPosY));
+    #endif
+    #if WORLD_ID == 1
+        // Share the blue horizon with both transparent and opaque distance fog.
+        currSkyCol += vec3(0.002,0.011,0.020) * exp2(-abs(nEyePlayerPosY) * 7.0);
     #endif
     currSkyCol += lightningFlash;
 
@@ -150,6 +155,10 @@ vec3 getSkyBasic(in float nEyePlayerPosY, in float skyPosZ){
 }
 
 // Sky half render
+#ifdef WORLD_STARS
+    #include "/lib/atmospherics/starfield.glsl"
+#endif
+
 vec3 getSkyHalf(in vec3 nEyePlayerPos, in vec3 skyPos, in vec3 currSkyCol){
     #if (defined WORLD_AETHER && defined WORLD_LIGHT) || defined WORLD_STARS
         // Scaled by noise resolution
@@ -172,35 +181,64 @@ vec3 getSkyHalf(in vec3 nEyePlayerPos, in vec3 skyPos, in vec3 currSkyCol){
     #endif
 
     #if defined WORLD_STARS && WORLD_ID == 1
-        // Tilted indigo-violet deep-space nebula band.
-        vec3 agNebAxis = vec3(0.32, 0.86, 0.39);
-        float agBand = exp2(-abs(dot(nEyePlayerPos, agNebAxis)) * 4.8);
-        vec2 agNUv = vec2(atan(nEyePlayerPos.z, nEyePlayerPos.x) * 0.15915494 + 0.5, nEyePlayerPos.y * 0.5 + 0.5);
-        float agN0 = textureLod(noisetex, agNUv * 2.0, 0).x;
-        float agN1 = textureLod(noisetex, agNUv * 4.5 + vec2(0.37, 0.19), 0).y;
-        vec3 agNeb = mix(vec3(0.007, 0.006, 0.022), vec3(0.028, 0.013, 0.048), agN0) * (agBand * (0.45 + 0.55 * agN1));
-        currSkyCol = max(currSkyCol, vec3(0.0012, 0.0010, 0.004)) + agNeb;
-        // Seamless 3D spherical starfield with warm-gold to ice-blue temperatures.
-        vec3 agSP = nEyePlayerPos * 145.0;
-        vec3 agSI = floor(agSP);
-        vec3 agSF = agSP - agSI - 0.5;
-        vec3 agH = fract(agSI * vec3(443.897, 441.423, 437.195));
-        agH += dot(agH, agH.yzx + 19.19);
-        vec2 agRand = fract((agH.xx + agH.yz) * agH.zy);
-        float agStarMask = smoothstep(0.986, 0.999, agRand.x);
-        float agStarDot = saturate(1.0 - dot(agSF, agSF) * 9.0);
-        vec3 agStarCol = mix(vec3(1.00, 0.82, 0.58), vec3(0.72, 0.86, 1.00), agRand.y);
-        currSkyCol += agStarCol * (agStarMask * agStarDot * agStarDot * (0.26 + 0.70 * agRand.y));
-    #elif defined WORLD_STARS
-        // Star field generation
-        vec2 starData = texelFetch(noisetex, ivec2(skyCoordScale / (abs(skyPos.z) + sqrt(1.0 - skyPos.z * skyPos.z))) & 255, 0).xy;
-        float stars = exp(starData.x * starData.y * 64.0 - 64.0);
-
-        #ifdef FORCE_DISABLE_WEATHER
-            currSkyCol += stars * WORLD_STARS;
-        #else
-            currSkyCol += (1.0 - rainStrength) * stars * WORLD_STARS;
+        float forward = dot(nEyePlayerPos, vvAxis);
+        vec2 screen = vec2(-nEyePlayerPos.x, dot(nEyePlayerPos, vvUp));
+        vec2 uv = screen / (max(forward, 0.001) * VV_BH);
+        float radius = length(uv);
+        // Skip every background and disk sample behind the event horizon.
+        if(forward > 0.0 && radius < 0.156) return vec3(0.0);
+        vec3 dir = nEyePlayerPos;
+        if(forward > 0.0 && radius < 0.92){
+            float bend = VV_LENS * (1.0 - smoothstep(0.18, 0.92, radius));
+            float offset = 0.077 / max(radius - 0.086, 0.070);
+            #if VV_SPACE_QUALITY == 2
+                // Integrate a stronger deflection only near the photon orbit.
+                float impact = radius;
+                for(int stepIndex = 0; stepIndex < 4; ++stepIndex){
+                    float gravity = 0.002 / (impact * impact + 0.006);
+                    offset += gravity;
+                    impact += 0.025 + gravity;
+                }
+            #endif
+            float edgeFlow = exp2(-max(radius-0.158,0.0)*12.0);
+            float orbit = atan(uv.y,uv.x) * 3.0 - fragmentFrameTime * 1.57079633;
+            float shear = edgeFlow * sin(orbit + radius*32.0);
+            float theta = (offset + 0.014*shear) * bend;
+            vec3 tangent = normalize(vvAxis - forward * dir);
+            tangent = normalize(tangent + cross(dir,tangent) * (0.065*shear));
+            dir = dir * cos(theta) + tangent * sin(theta);
+        }
+        #ifdef VV_WHITE_HOLE
+            vec4 outflow = vvOutflow(dir,fragmentFrameTime);
         #endif
+        float cluster;
+        vec3 gas = vvDeepSpace(dir, cluster);
+        vec3 stars = vvStars(dir, cluster, fragmentFrameTime) * 1.55;
+        #if VV_SPACE_QUALITY > 0
+            stars += 0.88 * vvStars(dir * 1.57, 0.46 * cluster, fragmentFrameTime);
+        #endif
+        currSkyCol = max(currSkyCol, vec3(0.0007,0.0018,0.004)) + gas + stars;
+        if(forward > 0.0 && radius < 0.90)
+            currSkyCol = vvBlackHole(uv, currSkyCol, fragmentFrameTime);
+        #ifdef VV_WHITE_HOLE
+            currSkyCol = currSkyCol * (1.0-outflow.a) + outflow.rgb;
+        #endif
+    #elif defined WORLD_STARS && WORLD_ID == 0
+        float night = (1.0 - smoothstep(0.20, 1.03, dayCycle)) * smoothstep(0.01, 0.27, nEyePlayerPos.y);
+        #ifndef FORCE_DISABLE_WEATHER
+            night *= 1.0 - rainStrength;
+        #endif
+        if(night > 0.001){
+            float moon = smoothstep(-0.997, -0.88, skyPos.z);
+            float belt = exp2(-abs(dot(skyPos, vec3(0.53, 0.31, 0.79))) * 10.0);
+            vec2 uv = skyPos.xy + skyPos.z * vec2(0.32,-0.71);
+            vec2 dust = textureLod(noisetex, uv * 0.105, 0).xy;
+            float milk = belt * (0.18 + dust.x) * (1.0 - 0.74 * dust.y) * VV_GALAXY;
+            vec3 stars = vvStars(skyPos, 1.0 + 1.8 * milk, fragmentFrameTime);
+            currSkyCol += (stars + vec3(0.011,0.015,0.027) * milk) * (night * moon);
+        }
+    #elif defined WORLD_STARS
+        currSkyCol += vvStars(skyPos, 1.0, fragmentFrameTime);
     #endif
 
     return currSkyCol;
@@ -245,7 +283,7 @@ vec3 getSkyFogRender(in vec3 nEyePlayerPos){
     #if WORLD_ID == 0
         return currSkyCol * smoothstep(0.01,0.69,eyeBrightFact + nEyePlayerPos.y * 0.12);
     #elif WORLD_ID == 1
-        return currSkyCol * smoothstep(-0.35, 0.15, nEyePlayerPos.y);
+        return currSkyCol * smoothstep(-0.73, -0.06, nEyePlayerPos.y);
     #else
         return currSkyCol * saturate(nEyePlayerPos.y + eyeBrightFact * 3.0 - 1.0);
     #endif
@@ -280,7 +318,7 @@ vec3 getSkyFogRender(in vec3 nEyePlayerPos, in vec3 skyPos, in vec3 currSkyCol){
     #if WORLD_ID == 0
         return currSkyCol * smoothstep(0.01,0.69,eyeBrightFact + nEyePlayerPos.y * 0.12);
     #elif WORLD_ID == 1
-        return currSkyCol * smoothstep(-0.35, 0.15, nEyePlayerPos.y);
+        return currSkyCol * smoothstep(-0.73, -0.06, nEyePlayerPos.y);
     #else
         return currSkyCol * saturate(nEyePlayerPos.y + eyeBrightFact * 3.0 - 1.0);
     #endif
@@ -354,127 +392,8 @@ vec3 getFullSkyRender(in vec3 nEyePlayerPos, in vec3 skyPos, in vec3 currSkyCol)
                 #endif
             #endif
         #elif WORLD_SUN_MOON == 2
-            // Draw deep-space nebula & stars first so planet and black hole occlude them cleanly.
             currSkyCol = getSkyHalf(nEyePlayerPos, skyPos, currSkyCol);
-            vec3 agBhLightDir = vec3(shadowModelView[0].z, shadowModelView[1].z, shadowModelView[2].z);
 
-            // Analytic ringed gas giant opposite the black hole.
-            vec3 agPlDir = fastNormalize(vec3(-0.58, 0.46, -0.67));
-            float agPlR = 0.155;
-            vec3 agRingN = fastNormalize(vec3(0.18, 0.94, 0.28));
-            float agPlB = dot(nEyePlayerPos, agPlDir);
-            float agPlHitT = 1e6;
-            if(agPlB > 0.55){
-                // Back ring plane intersection check + sphere intersection.
-                float agDen = dot(nEyePlayerPos, agRingN);
-                float agRingT = -1.0;
-                float agRingRad = 0.0;
-                if(abs(agDen) > 0.001){
-                    agRingT = dot(agPlDir, agRingN) / agDen;
-                    if(agRingT > 0.0){
-                        vec3 agRP = nEyePlayerPos * agRingT - agPlDir;
-                        agRingRad = length(agRP) / agPlR;
-                    }
-                }
-                float agDisc = agPlB * agPlB - (1.0 - agPlR * agPlR);
-                bool agHitPl = agDisc > 0.0;
-                if(agHitPl){
-                    agPlHitT = agPlB - sqrt(agDisc);
-                }
-                // Back ring behind sphere
-                if(agRingT > agPlHitT && agRingRad > 1.45 && agRingRad < 2.55){
-                    vec3 agRP = nEyePlayerPos * agRingT - agPlDir;
-                    float agBandP = 0.55 + 0.45 * sin(agRingRad * 38.0) * sin(agRingRad * 13.0 + 0.8);
-                    float agGap = smoothstep(0.03, 0.09, abs(agRingRad - 2.02));
-                    float agREdge = smoothstep(1.45, 1.56, agRingRad) * smoothstep(2.55, 2.38, agRingRad);
-                    float agRA = agREdge * agGap * (0.22 + 0.48 * agBandP);
-                    float agProj = dot(agRP, agBhLightDir);
-                    float agPerp = length(agRP - agBhLightDir * agProj);
-                    float agShd = (agProj < 0.0) ? smoothstep(agPlR * 0.92, agPlR * 1.08, agPerp) : 1.0;
-                    vec3 agRCol = mix(vec3(0.55, 0.46, 0.38), vec3(0.92, 0.82, 0.68), agBandP) * (0.08 + 0.92 * agShd) * 0.58;
-                    currSkyCol = mix(currSkyCol, agRCol, agRA);
-                }
-                // Planet sphere
-                if(agHitPl){
-                    vec3 agPN = fastNormalize(nEyePlayerPos * agPlHitT - agPlDir);
-                    float agLat = dot(agPN, agRingN);
-                    float agStr = 0.5 + 0.5 * sin(agLat * 19.0 + 0.4 * sin(agLat * 7.0));
-                    vec3 agPAlb = mix(vec3(0.62, 0.52, 0.42), vec3(0.90, 0.81, 0.65), agStr);
-                    float agNDL = smoothstep(-0.08, 0.65, dot(agPN, agBhLightDir));
-                    float agRShd = 1.0;
-                    float agLDen = dot(agBhLightDir, agRingN);
-                    if(abs(agLDen) > 0.001){
-                        float agLT = -dot(agPN * agPlR, agRingN) / agLDen;
-                        if(agLT > 0.0){
-                            float agLR = length(agPN * agPlR + agBhLightDir * agLT) / agPlR;
-                            if(agLR > 1.45 && agLR < 2.55) agRShd = 1.0 - 0.55 * smoothstep(1.45, 1.56, agLR) * smoothstep(2.55, 2.38, agLR);
-                        }
-                    }
-                    float agRim = pow(1.0 - saturate(dot(agPN, -nEyePlayerPos)), 3.0);
-                    vec3 agPCol = (agPAlb * (agNDL * agRShd * 0.95 + vec3(0.035, 0.030, 0.068)) + vec3(0.28, 0.25, 0.42) * (agRim * (0.20 + 0.65 * agNDL))) * 0.58;
-                    currSkyCol = agPCol;
-                }
-                // Front ring in front of sphere
-                if(agRingT > 0.0 && agRingT <= agPlHitT && agRingRad > 1.45 && agRingRad < 2.55){
-                    vec3 agRP = nEyePlayerPos * agRingT - agPlDir;
-                    float agBandP = 0.55 + 0.45 * sin(agRingRad * 38.0) * sin(agRingRad * 13.0 + 0.8);
-                    float agGap = smoothstep(0.03, 0.09, abs(agRingRad - 2.02));
-                    float agREdge = smoothstep(1.45, 1.56, agRingRad) * smoothstep(2.55, 2.38, agRingRad);
-                    float agRA = agREdge * agGap * (0.24 + 0.52 * agBandP);
-                    float agProj = dot(agRP, agBhLightDir);
-                    float agPerp = length(agRP - agBhLightDir * agProj);
-                    float agShd = (agProj < 0.0) ? smoothstep(agPlR * 0.92, agPlR * 1.08, agPerp) : 1.0;
-                    vec3 agRCol = mix(vec3(0.55, 0.46, 0.38), vec3(0.95, 0.85, 0.70), agBandP) * (0.08 + 0.92 * agShd) * 0.58;
-                    currSkyCol = mix(currSkyCol, agRCol, agRA);
-                }
-            }
-
-            // Lightweight Gargantua gravitational-lensing black hole (12 warped steps inside tight cone).
-            vec3 agBhDir = fastNormalize(skyPos);
-            if(agBhDir.z > 0.78){
-                vec3 agRayP = vec3(0.0, 0.0, -6.2) + agBhDir * 1.4;
-                vec3 agRayV = agBhDir;
-                const mat3 agDiscRot = mat3(
-                     0.9659,  0.0449, -0.2549,
-                     0.0000,  0.9848,  0.1736,
-                     0.2588, -0.1677,  0.9513
-                );
-                vec3 agBhCol = vec3(0.0);
-                float agBhTrans = 1.0;
-                float agMinR = 10.0;
-                for(uint bi = 0u; bi < 12u; bi++){
-                    float agR2 = dot(agRayP, agRayP);
-                    float agR = sqrt(agR2);
-                    agMinR = min(agMinR, agR);
-                    if(agR < 0.72){ agBhTrans = 0.0; break; }
-                    if(agR > 7.8 && dot(agRayP, agRayV) > 0.0) break;
-                    // Gravitational bending toward singularity
-                    agRayV = fastNormalize(agRayV - (agRayP / max(agR, 0.001)) * (0.185 / (agR2 + 0.01)));
-                    agRayP += agRayV * 0.50;
-                    vec3 agDP = agDiscRot * agRayP;
-                    float agDR = length(agDP.xz);
-                    float agDH = abs(agDP.y);
-                    float agThick = 0.11 + 0.09 * saturate((agDR - 1.02) * 0.45);
-                    if(agDR > 1.02 && agDR < 3.35 && agDH < agThick * 2.2){
-                        float agRad = saturate((agDR - 1.02) / 2.33);
-                        float agAng = atan(agDP.z, agDP.x) * 0.15915494 + 0.5;
-                        vec2 agDUv = vec2(agAng * 2.0 + fragmentFrameTime * 0.035 + agRad * 0.6, agRad * 1.4);
-                        float agFil = textureLod(noisetex, agDUv, 0).x;
-                        float agDens = (1.0 - agRad) * smoothstep(0.0, 0.10, agRad) * smoothstep(agThick * 2.2, 0.0, agDH) * (0.40 + 1.15 * agFil * agFil);
-                        vec3 agPCol = mix(vec3(0.90, 1.05, 1.45), vec3(1.40, 1.08, 0.68), smoothstep(0.0, 0.28, agRad));
-                        agPCol = mix(agPCol, vec3(1.35, 0.52, 0.18), smoothstep(0.28, 0.92, agRad));
-                        float agStepA = saturate(agDens * 0.58);
-                        agBhCol += agPCol * (agBhTrans * agDens * 0.42);
-                        agBhTrans *= (1.0 - agStepA);
-                    }
-                }
-                // Crisp blue-white photon ring hugging the shadow edge
-                if(agBhTrans > 0.02){
-                    float agPhoton = exp2(-max(agMinR - 0.72, 0.0) * 18.0);
-                    agBhCol += vec3(0.85, 1.00, 1.40) * (agPhoton * 0.52 * agBhTrans);
-                }
-                currSkyCol = currSkyCol * agBhTrans + agBhCol;
-            }
         #endif
     #endif
 
@@ -492,7 +411,7 @@ vec3 getFullSkyRender(in vec3 nEyePlayerPos, in vec3 skyPos, in vec3 currSkyCol)
     #if WORLD_ID == 0
         return currSkyCol * smoothstep(0.01,0.69,eyeBrightFact + nEyePlayerPos.y * 0.12);
     #elif WORLD_ID == 1
-        return currSkyCol * smoothstep(-0.35, 0.15, nEyePlayerPos.y);
+        return currSkyCol * smoothstep(-0.73, -0.06, nEyePlayerPos.y);
     #else
         return currSkyCol * saturate(nEyePlayerPos.y + eyeBrightFact * 3.0 - 1.0);
     #endif

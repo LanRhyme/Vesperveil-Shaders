@@ -18,7 +18,8 @@ float getFogFactor(in float viewDist, in float nEyePlayerPosY, in float worldPos
         float agMid = worldPosY - 0.5 * viewDist * nEyePlayerPosY;
         float agLow = exp2(-max(agMid - 76.0, 0.0) * FOG_VERTICAL_DENSITY * 0.74);
         float agDusk = 1.0 - abs(dayCycle - 1.0);
-        float agAir = (0.35 + 0.65 * agLow) * (0.63 + 0.30 * agDusk + 0.66 * rainStrength);
+        float agAir = (0.35 + 0.65 * agLow) * (0.63 + 0.30 * agDusk * VV_DAWN + 0.66 * rainStrength * VV_RAIN_FOG);
+        agAir *= (1.0 + (VV_NIGHT - 1.0) * saturate(1.0 - dayCycle)) * vvFogGain;
         agAir *= (0.38 + 0.62 * eyeBrightFact) * GROUND_FOG_STRENGTH * 2.0 * VV_HAZE;
         return (1.0 - exp2(-agD * agAir * FOG_TOTAL_DENSITY)) * (0.64 + 0.15 * rainStrength);
     }

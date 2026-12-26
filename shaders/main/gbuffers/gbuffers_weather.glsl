@@ -124,7 +124,7 @@
                 float agIsRain = saturate((albedo.b - albedo.r) * 3.0);
                 float agTexY = dot(albedo.rgb, vec3(0.2126, 0.7152, 0.0722));
                 albedo.rgb = mix(albedo.rgb, vec3(agTexY * 1.15) * vec3(0.95, 0.98, 1.00), agIsRain * 0.90);
-                albedo.a *= mix(0.88, 0.34, agIsRain);
+                albedo.a *= mix(0.88, 0.34 * VV_RAIN, agIsRain);
             #endif
 
             // Convert to linear space

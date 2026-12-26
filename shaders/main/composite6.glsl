@@ -90,7 +90,7 @@
                 #if WORLD_ID == 1
                     agAutoExp = clamp(inversesqrt(0.45 + 0.72 * agTempLum), 0.82, min(invMinimumExposure, 1.15));
                 #else
-                    agAutoExp = clamp(inversesqrt(0.38 + 0.78 * agTempLum), 0.80, min(invMinimumExposure, 1.28));
+                    agAutoExp = clamp(inversesqrt(0.38 + 0.78 * agTempLum), 0.80, max(0.80, min(invMinimumExposure, VV_MAX_EXP)));
                 #endif
             #endif
         #endif

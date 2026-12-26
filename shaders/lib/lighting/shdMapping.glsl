@@ -38,7 +38,7 @@ vec3 getShdCol(in vec3 shdPos){
 }
 
 vec3 getShdCol(in vec3 shdPos, in float dither){
-	vec2 randVec = vec2(cos(dither), sin(dither)) * shadowMapPixelSize;
+	vec2 randVec = vec2(cos(dither), sin(dither)) * shadowMapPixelSize * VV_SOFT;
 
 	#if ANTI_ALIASING >= 2
 		return getShdCol(vec3(shdPos.xy + randVec, shdPos.z));

@@ -91,7 +91,7 @@
                     agRayLightUV = vec2(0.0);
                     agRayBaseVis = 0.0;
                 }
-                agRayColGain = mix(lightCol, skyCol * 1.15, rainStrength * 0.55) * (VOLUMETRIC_LIGHTING_STRENGTH * (0.34 - 0.14 * rainStrength));
+                agRayColGain = mix(lightCol, skyCol * 1.15, rainStrength * 0.55) * (VOLUMETRIC_LIGHTING_STRENGTH * (VV_RAYS * (0.31 - 0.16 * rainStrength)));
             #endif
         #endif
 
@@ -352,12 +352,12 @@
             if(VOLUMETRIC_LIGHTING_STRENGTH != 0 && isEyeInWater != 2)
                 sceneColOut += getVolumetricLight(nFeetPlayerPos, feetPlayerDist, fogFactor, borderFog, agDitherX, isSky);
             #if WORLD_ID == 0 && !defined FORCE_DISABLE_WEATHER && defined VOLUMETRIC_LIGHTING
-                if(isEyeInWater == 0 && agRayBaseVis > 0.004){
+                if(isEyeInWater == 0 && VV_RAYS > 0.0 && agRayBaseVis > 0.001){
                     // Screen-space radial godrays (frame constants hoisted to VS).
                     vec2 agToLight = texCoord - agRayLightUV;
                     float agVis = exp2(-length(agToLight) * 1.45) * agRayBaseVis;
-                    if(agVis > 0.004){
-                        vec2 agStep = agToLight * (0.78 / 6.0);
+                    if(agVis > 0.001){
+                        vec2 agStep = agToLight * (0.78 * VV_REACH / 6.0);
                         float agStepLen = length(agStep);
                         if(agStepLen > 0.11) agStep *= (0.11 / agStepLen);
                         #if ANTI_ALIASING >= 2
@@ -370,8 +370,13 @@
                         float agDecay = 1.0;
                         for(uint gi = 0u; gi < 6u; gi++){
                             agUV -= agStep;
-                            if(agUV.x < 0.0 || agUV.x > 1.0 || agUV.y < 0.0 || agUV.y > 1.0) break;
-                            agRays += float(textureLod(depthtex0, agUV, 0).x == 1.0) * agDecay;
+                            vec2 edge = min(agUV, 1.0 - agUV);
+                            float margin = min(edge.x, edge.y);
+                            if(margin <= 0.0) break;
+                            // Ease distant silhouettes into the sky; nearby blocks stay opaque.
+                            float depth = textureLod(depthtex0, agUV, 0).x;
+                            float clearSky = smoothstep(0.99990, 1.0, depth);
+                            agRays += clearSky * smoothstep(0.0, 0.055, margin) * agDecay;
                             agDecay *= 0.84;
                         }
                         sceneColOut += agRayColGain * (agRays * (1.0 / 6.0) * agVis);
@@ -383,7 +388,7 @@
         #if !defined FORCE_DISABLE_CLOUDS && CLOUD_TYPE == 2
             // Get the 1st layer of volumetric clouds position
             // Note that the clouds needs to move westward just as in vanilla
-            vec3 cloudStartPos0 = vec3(cameraPosition.x + fragmentFrameTime, cameraPosition.y - volumetricCloudHeight, cameraPosition.z);
+            vec3 cloudStartPos0 = vec3(cameraPosition.x + fragmentFrameTime * VV_WIND, cameraPosition.y - volumetricCloudHeight, cameraPosition.z);
 
             // Get the volumetric clouds
             vec2 cloudData = volumetricClouds(nFeetPlayerPos, cloudStartPos0, feetPlayerDist, agDitherX, isSky);

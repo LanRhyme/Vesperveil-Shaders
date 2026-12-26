@@ -9,8 +9,9 @@ Modified by **LanRhyme**, based on **Super Duper Vanilla** created by **Eldeston
 ## Highlights
 
 ### Overworld
-- Soft valley mist paired with dual-layer volumetric shafts and screen-space radial godrays
-- Deep starry midnight skies with crisp 90-degree square Sun and Moon
+- Smooth solar and lunar transitions with adjustable volumetric shafts and soft screen-edge fades
+- Camera-based ambient color and fog transitions for 54 Overworld biomes on Minecraft 1.21.4 and newer
+- Fine warm and cool stars, a faint Milky Way and deep midnight skies with crisp 90-degree square Sun and Moon
 - Organic 4-octave smooth value-noise water and downhill waterfall flow with per-octave Nyquist anti-Moire filtering and clean depth absorption
 - Desaturated silver rain streaks and matte wet stone with localized rippled puddles
 - Handheld dynamic light for torches, lanterns, and emissive items
@@ -21,13 +22,17 @@ Modified by **LanRhyme**, based on **Super Duper Vanilla** created by **Eldeston
 - Restrained warm bloomy haze and smooth lava shading without harsh red blowout
 
 ### The End
-- Deep-space indigo-violet nebula band with a seamless 3D multi-temperature starfield
-- Analytic ringed gas giant and gravitational-lensing black hole with accretion disk and photon ring
+- Drifting blue and teal nebulae with golden ridges, dark dust lanes and clustered stars
+- A black hole 10° above the southern horizon with a faint rim, a secondary lensed arc and rotating dust inspired by LanRhyme’s homepage
+- A circular white hole 25° above the northern horizon refracts the background and releases drifting filaments and stardust
+- A luminous knot falls into the black hole every 20 seconds, followed three seconds later by a pulse in the north
+- Nebula speed controls independent layers of drifting gas and dust, while Linked pulse controls the paired event
+- Choose Ocean gold, Glacial silver or Jade aurora in End sky and adjust the elevation or disk quality independently
 - Self-contained 3D spherical parallax End Portal and glowing amethyst Nether Portal
 
 ### Materials and Performance
 - Selective emissive ores with stone and netherrack rejection, adjustable via the `Emissive Ores` slider
-- Full-pipeline zero-visual-loss GPU optimizations:
+- Rendering optimizations
   - Bloom passes cropped to active tile bounds (~90% fewer shaded pixels) with exact 3-tap bilinear Gaussian filtering
   - Per-frame auto exposure, TAA reprojection matrices, and radial godray projection hoisted to vertex shaders
   - Early-outs for clear-weather environment PBR, rough-surface GGX area-light solver, out-of-range terrain shadows, non-waving block vertices, and distant SSAO blur

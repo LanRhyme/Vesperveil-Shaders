@@ -296,7 +296,7 @@
                     if(agSLen > 0.001) agFlowDir = agSL / agSLen;
                 }
 
-                float agWT = fragmentFrameTime * 0.65;
+                float agWT = fragmentFrameTime * 0.65 * VV_FLOW;
                 vec2 agD0 = agFlowing ? (-agFlowDir * (agWT * 1.85)) : (vec2(0.45, 0.28) * agWT);
                 vec2 agD1 = agFlowing ? (-agFlowDir * (agWT * 2.40)) : (vec2(-0.35, 0.52) * agWT);
 
@@ -323,12 +323,12 @@
                     #endif
                     float agNInf = agFlowing ? 0.42 : mix(0.10, 0.28 + 0.35 * agWRain, lmCoord.y * lmCoord.y);
                     agNInf *= smoothstep(0.0, 0.16, abs(dot(agFlatN, fastNormalize(vertexFeetPlayerPos)))) / (1.0 + agPix * 2.8);
-                    vec3 agTanN = fastNormalize(vec3(agSlope * agNInf, 1.0));
+                    vec3 agTanN = fastNormalize(vec3(agSlope * agNInf * VV_WAVES, 1.0));
                     material.normal = fastNormalize(agTBN * agTanN);
                 } else {
                     material.normal = agFlatN;
                 }
-                material.smoothness = agFlowing ? 0.90 : 0.96;
+                material.smoothness = saturate((agFlowing ? 0.90 : 0.96) * VV_REFLECT);
                 material.metallic = 0.02;
 
                 float depthBrightness = exp2(blockDepth * 0.35);
@@ -336,7 +336,7 @@
                 #if WORLD_ID == 0
                     material.albedo.rgb = mix(vec3(0.03, 0.14, 0.22), vec3(0.12, 0.36, 0.42), depthBrightness) * agBio;
                     if(isEyeInWater == 0){
-                        material.albedo.a = saturate(0.14 + (1.0 - depthBrightness) * 0.66 + (agFlowing ? 0.08 : 0.0));
+                        material.albedo.a = saturate(VV_OPACITY * (0.14 + (1.0 - depthBrightness) * 0.66 + (agFlowing ? 0.08 : 0.0)));
                     }
                 #else
                     material.albedo.rgb = mix(vec3(0.08, 0.14, 0.22), vec3(0.24, 0.36, 0.48), depthBrightness);

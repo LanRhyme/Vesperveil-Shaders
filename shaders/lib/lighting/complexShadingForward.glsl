@@ -26,7 +26,7 @@ vec3 complexShadingForward(in dataPBR material){
         agFill = mix(agFill, (agFill * vec3(0.50,0.55,0.60) + dot(agFill,vec3(.10,.17,.06)) * vec3(.88,.93,0.98)),rainStrength);
         // Keep a subtle moonlit floor so a darker night sky never crushes night terrain to pitch black.
         agFill = max(agFill, vec3(0.007, 0.011, 0.020) * (0.65 + 0.35 * agUp) * (1.0 - rainStrength * 0.25));
-        agSky = mix(agSky, agFill, VV_FILL);
+        agSky = mix(agSky, agFill, VV_FILL) * vvSkyTint;
     #elif WORLD_ID == -1
         // Vesperveil 5-biome Nether ambient tuned for crisp Fortresses & Bastions.
         float agNSum = agNWastes + agNWarped + agNCrimson + agNSoul + agNBasalt;
@@ -46,16 +46,24 @@ vec3 complexShadingForward(in dataPBR material){
         vec3 agNFill = agNLight * (0.32 * agNShade) + vec3(0.052, 0.050, 0.060) + vec3(0.052, 0.018, 0.005) * (1.0 - agNUp) * (agNW + agNC * 0.5 + agNB * 0.6);
         agSky = mix(agSky * 0.45, agNFill, max(VV_FILL, 0.65));
     #elif WORLD_ID == 1
-        // Restrained indigo-violet End fill for clear island silhouettes without glare.
+        // Restrained marine End fill for clear island silhouettes without glare.
         float agEUp = saturate(material.normal.y * 0.5 + 0.5);
-        vec3 agEFill = max(agSky, vec3(0.010, 0.008, 0.024)) * (0.58 + 0.48 * agEUp);
-        agEFill += vec3(0.006, 0.005, 0.016) * (1.0 - agEUp);
+        vec3 agEFill = max(agSky, vec3(0.006, 0.013, 0.021)) * (0.58 + 0.48 * agEUp);
+        agEFill += vec3(0.003, 0.008, 0.014) * (1.0 - agEUp);
+        // A copper horizon on south-facing stone, cool reflected light opposite.
+        float facingDisk = dot(material.normal, vvAxis);
+        agEFill += vec3(0.044,0.019,0.008) * max(facingDisk,0.0) * min(1.0, VV_DISK * 4.0);
+        agEFill += vec3(0.005,0.022,0.031) * (0.42 + 0.58 * max(-facingDisk,0.0)) * VV_NEB_LIGHT;
         agSky = mix(agSky, agEFill, VV_FILL);
     #endif
     vec3 totalIllumination = (agSky + lightningFlash) * skyLightSquared;
 
 	// Calculate ambient lightning
-	totalIllumination += toLinear(AMBIENT_LIGHTING + nightVision * 0.5);
+	#if WORLD_ID == 0
+        totalIllumination += toLinear(AMBIENT_LIGHTING * mix(VV_CAVE, 1.0, skyLightSquared) + nightVision * 0.5) * vvSkyTint;
+    #else
+        totalIllumination += toLinear(AMBIENT_LIGHTING + nightVision * 0.5);
+    #endif
 
 	#if defined DIRECTIONAL_LIGHTMAPS && (defined TERRAIN || defined WATER)
 		vec3 dirLightMapPos = fastNormalize(dFdx(vertexFeetPlayerPos) * dFdx(lmCoord.x) + dFdy(vertexFeetPlayerPos) * dFdy(lmCoord.x));

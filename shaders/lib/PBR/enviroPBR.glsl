@@ -7,9 +7,9 @@ void enviroPBR(inout dataPBR material, in vec3 normal){
     if(skyLightDelta < 0) return;
 
     vec2 agPuv = vertexWorldPos.xz;
-    float agWet = saturate((1.0 - material.porosity) * skyLightDelta * isPrecipitationRain * normal.y * 5.0);
+    float agWet = VV_WET * saturate((1.0 - material.porosity) * skyLightDelta * isPrecipitationRain * normal.y * 5.0);
     float agPn = textureLod(noisetex, agPuv * 0.015625, 0).x * 0.62 + textureLod(noisetex, agPuv * 0.0546875, 0).y * 0.38;
-    float agPuddle = smoothstep(0.56, 0.72, agPn) * agWet;
+    float agPuddle = smoothstep(0.56, 0.72, agPn + (VV_PUDDLES - 1.0) * 0.5) * agWet;
     material.smoothness = max(material.smoothness, agWet * 0.10);
     if(agPuddle > 0.0001){
         // Damp matte stone outside puddles; soft rippled mirror only inside puddles.
