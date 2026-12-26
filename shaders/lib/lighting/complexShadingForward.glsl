@@ -267,7 +267,11 @@ vec3 complexShadingForward(in dataPBR material){
 			if(isShadow && sumOf(vec3(shdCol)) > 0.0001){
 		#endif
 			// Get specular GGX
-			vec3 specCol = getSpecularBRDF(viewDir, material.normal, material.albedo.rgb, NLZ, NV, material.metallic, material.smoothness);
+			float highlightSmoothness = material.smoothness;
+			#if defined TERRAIN && PBR_MODE == 1
+				highlightSmoothness = max(highlightSmoothness, material.minHighlightSmoothness);
+			#endif
+			vec3 specCol = getSpecularBRDF(viewDir, material.normal, material.albedo.rgb, NLZ, NV, material.metallic, highlightSmoothness);
 			totalLighting += specCol * shdCol * sRGBLightCol;
 		}
 	#endif

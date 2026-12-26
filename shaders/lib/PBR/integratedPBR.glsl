@@ -91,6 +91,7 @@ void getPBR(inout dataPBR material, in int id){
     #if PBR_MODE == 1
         #ifdef TERRAIN
             float albedoSum = sumOf(material.albedo.rgb);
+            material.minHighlightSmoothness = 0.0;
 
             // Glow berries
             if(id == 10001) material.emissive = sumOf(material.albedo.rg) > material.albedo.g * 2.0 ? smoothstep(0.3, 0.9, maxOf(material.albedo.rgb)) : material.emissive;
@@ -129,9 +130,9 @@ void getPBR(inout dataPBR material, in int id){
 
             /// -------------------------------- /// Metallic blocks /// -------------------------------- ///
 
-            // Dark metals
+            // Rough dark metals keep a broad, metal-tinted highlight without a sky image.
             else if(id == 12400){
-                material.smoothness = albedoSum * 0.1999 + 0.4;
+                material.minHighlightSmoothness = 0.30 + 0.085 * albedoSum;
                 material.metallic = 1.0;
             }
 
@@ -157,14 +158,16 @@ void getPBR(inout dataPBR material, in int id){
             // Packed ice and blue ice
             else if(id == 12501) material.smoothness = 0.96;
 
-            // Crystal blocks
+            // Leave sky lighting diffuse on dry gems and polished stone.
+            // Only puddles add mirror smoothness through enviroPBR.
             else if(id == 12502){
-                material.smoothness = fastSqrt(min(0.8, albedoSum));
-                material.metallic = 0.17;
+                material.minHighlightSmoothness = 0.38 + 0.09 * albedoSum;
+                material.metallic = 0.07; // Dielectric F0 for the direct highlight
             }
 
-            // Polished blocks
-            else if(id == 12503) material.smoothness = maxOf(material.albedo.rgb) * 0.9;
+            else if(id == 12503){
+                material.minHighlightSmoothness = 0.27 + 0.28 * maxOf(material.albedo.rgb);
+            }
 
             // Obsidian keeps the default dielectric F0. Reserve sharp glints
             // for the light fracture faces and leave the dark matrix rough.

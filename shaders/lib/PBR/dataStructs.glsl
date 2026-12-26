@@ -10,6 +10,10 @@ struct dataPBR{
 	float emissive;
     // Smoothness map
     float smoothness;
+    #if defined TERRAIN && PBR_MODE == 1
+        // Direct light can catch a rough surface even when the sky is fully diffuse.
+        float minHighlightSmoothness;
+    #endif
     // Ambient map
     float ambient;
     // Porosity
