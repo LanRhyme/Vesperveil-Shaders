@@ -15,7 +15,12 @@
 /// -------------------------------- /// Vertex Shader /// -------------------------------- ///
 
 #ifdef VERTEX
-    flat out float vertexAlpha;
+    flat out float glintStrength;
+
+    uniform ivec2 eyeBrightnessSmooth;
+    #ifndef FORCE_DISABLE_DAY_CYCLE
+        uniform float dayCycleAdjust;
+    #endif
 
     out vec2 texCoord;
 
@@ -36,8 +41,16 @@
     #endif
 
     void main(){
-        // Get vertex alpha and emissive
-        vertexAlpha = gl_Color.a * gl_Color.a;
+        // Glint vertices lack a lightmap. Use the smoothed light at the camera.
+        vec2 light = clamp(vec2(eyeBrightnessSmooth) / 240.0, 0.0, 1.0);
+        float illumination = light.x * light.x * light.x;
+        #ifndef FORCE_DISABLE_DAY_CYCLE
+            // Open sky still reports full skylight at midnight.
+            float sky = squared(light.y) * mix(0.05, 1.0, squared(dayCycleAdjust));
+            illumination = max(illumination, sky);
+        #endif
+        glintStrength = squared(gl_Color.a) * VV_GLINT * mix(VV_GLINT_DARK, 1.0, illumination);
+
         // Get buffer texture coordinates
         texCoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
 
@@ -80,7 +93,7 @@
     /* RENDERTARGETS: 4 */
     layout(location = 0) out vec3 sceneColOut; // colortex4
 
-    flat in float vertexAlpha;
+    flat in float glintStrength;
 
     in vec2 texCoord;
 
@@ -94,7 +107,16 @@
         // Alpha test, discard and return immediately
         if(albedo.a < ALPHA_THRESHOLD){ discard; return; }
 
-        // Convert to linear space
-        sceneColOut = squared(toLinear(albedo.rgb)) * vertexAlpha;
+        // Shape the whole streak with one gain so dim threads keep their color.
+        vec3 glint = toLinear(albedo.rgb);
+        float peak = maxOf(glint);
+        float gain = 0.21 + 0.52 * peak;
+
+        // Only blue-violet texels shift from cool edges to lilac crests.
+        float violet = smoothstep(0.0, 0.10, min(albedo.b - albedo.r, albedo.r - albedo.g));
+        float crest = smoothstep(0.06, 0.55, peak);
+        glint.rg += (peak * violet) * mix(vec2(0.0, 0.08), vec2(0.13, 0.045), crest);
+
+        sceneColOut = glint * (gain * glintStrength);
     }
 #endif

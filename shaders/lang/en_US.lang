@@ -543,6 +543,10 @@ option.VV_PORTAL_FLOW=Nether portal shimmer
 option.VV_PORTAL_FLOW.comment=Light travels up the bright parts of the portal texture, zero keeps only the original glow
 option.VV_END_DUST=End portal dust
 option.VV_END_DUST.comment=Adjusts cyan dust in End portals and gateways, zero keeps the dark star field
+option.VV_GLINT=Enchantment glint strength
+option.VV_GLINT.comment=Controls the brightness of enchanted gear glint, with zero hiding it entirely
+option.VV_GLINT_DARK=Glint in darkness
+option.VV_GLINT_DARK.comment=Fraction of glint retained in darkness, from 0 for none to 1 for full brightness
 option.VV_ORE_GLOW=Emissive Ores
 
 option.VV_DUSK=Twilight blend

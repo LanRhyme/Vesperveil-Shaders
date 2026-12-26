@@ -412,6 +412,10 @@ option.VV_PORTAL_FLOW=下界门流光
 option.VV_PORTAL_FLOW.comment=柔光沿下界门原有的亮纹向上流动，设为零仅保留原纹理的发光
 option.VV_END_DUST=末地门星尘
 option.VV_END_DUST.comment=调节末地门和折跃门中青蓝星尘的亮度，设为零仅保留暗底和星点
+option.VV_GLINT=附魔光效强度
+option.VV_GLINT.comment=调节附魔装备上的流光强度，设为零隐藏流光，速度跟随游戏设置
+option.VV_GLINT_DARK=暗处附魔亮度
+option.VV_GLINT_DARK.comment=无光时保留的流光比例，设为零在全黑处隐去，设为 1 取消随环境变暗
 option.VV_ORE_GLOW=矿石发光
 
 option.VV_DUSK=晨昏过渡宽度
