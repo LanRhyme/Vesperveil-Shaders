@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="${1:-v1.1.3}"
+VERSION="${1:-v1.0.0}"
 OUT_DIR="${ROOT}/dist"
 OUT_ZIP="${OUT_DIR}/Vesperveil-Shaders-${VERSION}.zip"
 

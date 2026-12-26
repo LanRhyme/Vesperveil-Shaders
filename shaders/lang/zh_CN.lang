@@ -7,7 +7,7 @@
     profile.HIGH = 高
     profile.ULTRA = 超高
 
-screen.DEBUG = Vesperveil v1.1.3
+screen.DEBUG = Vesperveil v1.0.0
     screen.DEBUG.comment = 暮霭光影: §dLanRhyme§f§r, 基于 §2Eldeston§f§r (§9FlameRender Studios§r) 修改. §e单击我打开光影调试设置!
 
     option.COLOR_MODE = 颜色模式

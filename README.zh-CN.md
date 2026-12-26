@@ -1,7 +1,7 @@
 # ![Vesperveil Shaders 暮霭光影 — 主世界河畔，夕阳穿过树梢](docs/cover.jpg)
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip">下载源码 ZIP</a> · <a href="#安装">安装指南</a> · <a href="LICENSE">许可证</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip"><strong>下载 v1.0.0 光影包</strong></a> · <a href="#安装">安装指南</a> · <a href="LICENSE">许可证</a>
 </p>
 
 **Vesperveil Shaders 暮霭光影** 是一款适合日常生存的轻量光影，面向 Minecraft Java 版与 Iris，主打柔和的光照、清澈的浅水和随时间变化的夜空
@@ -18,8 +18,8 @@
 
 | 下载的文件 | 放入 `shaderpacks/` 的内容 |
 | --- | --- |
+| [暮霭光影 v1.0.0](https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip) | 将 ZIP 原样放入 `shaderpacks/`，无需解压 |
 | [GitHub 源码 ZIP](https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip) | 解压一次，复制直接包含 `shaders/` 和 `LICENSE` 的整个文件夹 |
-| 已打包的光影 ZIP | 直接放入 ZIP，打开压缩包第一层就能看到 `shaders/` |
 
 <details>
 <summary>从本地源码打包</summary>
@@ -67,6 +67,7 @@
 | 生物群系 | 调高 **群系过渡时间**，让跨群系时的色调变化更柔和 |
 | 体积光与雾气 | 调低 **放射光强度**，减弱穿过树叶的光芒 |
 | 快速设置 | 分别调节 **矿石发光**、**下界门流光** 和 **末地门星尘** |
+| 附魔装备 | 在 **快速设置** 里调节 **附魔光效强度**，**暗处附魔亮度** 决定无光时保留的流光比例，默认为 `0.03` |
 | 末地深空 | 按喜好调节 **黑洞仰角** 和 **白洞扭曲强度** |
 
 ## AI 辅助开发声明

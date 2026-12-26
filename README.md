@@ -1,7 +1,7 @@
 # ![Vesperveil Shaders — Sunset through the trees beside an Overworld river](docs/cover.jpg)
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip">Download source ZIP</a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>　 |　 <a href="https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip"><strong>Download v1.0.0 ZIP</strong></a> · <a href="#installation">Installation</a> · <a href="LICENSE">License</a>
 </p>
 
 **Vesperveil Shaders** is a lightweight shader pack for Minecraft Java Edition and Iris, built for survival play with soft light, clear shallows and a changing night sky
@@ -18,8 +18,8 @@ Tested with Minecraft Java **1.21.11**, [Iris](https://irisshaders.dev/) **1.10.
 
 | Download | What goes in `shaderpacks/` |
 | --- | --- |
+| [Vesperveil Shaders v1.0.0](https://github.com/LanRhyme/Vesperveil-Shaders/releases/download/v1.0.0/Vesperveil-Shaders-v1.0.0.zip) | Place the ZIP directly in `shaderpacks/` without extracting it |
 | [Source ZIP from GitHub](https://github.com/LanRhyme/Vesperveil-Shaders/archive/refs/heads/main.zip) | Extract once and copy the folder that directly contains `shaders/` and `LICENSE` |
-| Packaged ZIP | Copy the ZIP as is, with `shaders/` at the archive root |
 
 <details>
 <summary>Build a ZIP from a local checkout</summary>
@@ -67,6 +67,7 @@ Start with **Medium** and try **Low** if the frame rate drops in forests or near
 | Biomes | Increase **Biome blend time** for gentler transitions at biome borders |
 | Light shafts & fog | Lower **Radial rays** to soften sunlight through trees |
 | Quick settings | Adjust **Emissive Ores**, **Nether portal shimmer** and **End portal dust** separately |
+| Enchanted gear | In **Quick settings**, use **Enchantment glint strength** for overall brightness and **Glint in darkness** for the fraction retained without light, set to `0.03` by default |
 | End sky | Set **Black hole elevation** and **White hole distortion** to taste |
 
 ## AI-assisted development
