@@ -1,6 +1,15 @@
 const uint rayTraceSteps = uint(RAYTRACER_STEPS);
 const uint rayTraceBiSteps = uint(RAYTRACER_BISTEPS);
 
+// Reuse the depth fetched for this intersection, including binary steps.
+bool rayHitsSky(float depth, vec2 uv){
+	#ifdef DISTANT_HORIZONS
+		return depth == 1.0 && textureLod(dhDepthTex0, uv, 0).x == 1.0;
+	#else
+		return depth == 1.0;
+	#endif
+}
+
 // This raytracer is so fast I swear...
 // Based from Belmu's raytracer https://github.com/BelmuTM/NobleRT
 // Basically an upgrade to Shadax's raytracer https://github.com/Shadax-stack/MinecraftSSR
@@ -36,7 +45,7 @@ vec3 rayTraceScene(in vec3 screenPos, in vec3 viewPos, in vec3 rayDir, in float 
 			#if RAYTRACER_BISTEPS != 0
 				for(uint i = 0u; i < rayTraceBiSteps; i++){
 					// If sky return immediately
-					if(getDepthTex(startPos.xy) == 1) return vec3(0);
+					if(rayHitsSky(currDepth, startPos.xy)) return vec3(0);
 
 					// Continue refinement
 					screenPosRayDir *= 0.5;
@@ -49,7 +58,7 @@ vec3 rayTraceScene(in vec3 screenPos, in vec3 viewPos, in vec3 rayDir, in float 
 				}
 			#else
 				// If sky return immediately
-				if(getDepthTex(startPos.xy) == 1) return vec3(0);
+				if(rayHitsSky(currDepth, startPos.xy)) return vec3(0);
 			#endif
 
 			// Return final results

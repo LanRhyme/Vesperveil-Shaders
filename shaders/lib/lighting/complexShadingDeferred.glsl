@@ -64,13 +64,17 @@ vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos
 			}
 		}
 
-		#ifdef PREVIOUS_FRAME
-			// Get reflections and check for sky
-			vec3 reflectCol = SSRCoord.z < 0.5 ? getSkyReflection(reflectViewDir) : mix(getSkyReflection(reflectViewDir), textureLod(colortex5, getPrevScreenCoord(SSRCoord.xy), 0).rgb, smoothstep(-96.0, -64.0, viewPos.z));
-		#else
-			// Get reflections and check for sky
-			vec3 reflectCol = SSRCoord.z < 0.5 ? getSkyReflection(reflectViewDir) : mix(getSkyReflection(reflectViewDir), textureLod(colortex4, SSRCoord.xy, 0).rgb, smoothstep(-96.0, -64.0, viewPos.z));
-		#endif
+		// A full-strength screen hit replaces the sky, including parallax clouds.
+		float hitWeight = SSRCoord.z * smoothstep(-96.0, -64.0, viewPos.z);
+		vec3 reflectCol = hitWeight < 1.0 ? getSkyReflection(reflectViewDir) : vec3(0.0);
+		if(hitWeight > 0.0){
+			#ifdef PREVIOUS_FRAME
+				vec3 hitCol = textureLod(colortex5, getPrevScreenCoord(SSRCoord.xy), 0).rgb;
+			#else
+				vec3 hitCol = textureLod(colortex4, SSRCoord.xy, 0).rgb;
+			#endif
+			reflectCol = mix(reflectCol, hitCol, hitWeight);
+		}
 	#else
 		vec3 reflectCol = getSkyReflection(reflectViewDir);
 	#endif

@@ -44,11 +44,10 @@
 
         uniform sampler2D colortex4;
 
+        #include "/lib/post/bloom.glsl"
+
         vec3 agBloomH(in vec2 bloomUv, in int scale, in int LOD){
-            float off = scale * pixelWidth * 1.2;
-            return textureLod(colortex4, bloomUv, LOD).rgb * 0.375 +
-                (textureLod(colortex4, vec2(bloomUv.x - off, bloomUv.y), LOD).rgb +
-                 textureLod(colortex4, vec2(bloomUv.x + off, bloomUv.y), LOD).rgb) * 0.3125;
+            return filterBloom(colortex4, bloomUv, vec2(scale * pixelWidth, 0.0), float(LOD));
         }
     #endif
 

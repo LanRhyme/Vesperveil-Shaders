@@ -93,14 +93,18 @@ void getPBR(inout dataPBR material, in int id){
             float albedoSum = sumOf(material.albedo.rgb);
             material.minHighlightSmoothness = 0.0;
 
-            // Glow berries
-            if(id == 10001) material.emissive = sumOf(material.albedo.rg) > material.albedo.g * 2.0 ? smoothstep(0.3, 0.9, maxOf(material.albedo.rgb)) : material.emissive;
+            // Common terrain skips the chain of specialty materials below.
+            // Hanging lanterns share their emissive response with torches.
+            if(id < 12300 && id != 10801){
+                // Glow berries
+                if(id == 10001) material.emissive = sumOf(material.albedo.rg) > material.albedo.g * 2.0 ? smoothstep(0.3, 0.9, maxOf(material.albedo.rgb)) : material.emissive;
 
-            // Fungus
-            else if(id == 10002 || id == 10601) material.emissive = float(sumOf(material.albedo.rg) > 1);
+                // Fungus
+                else if(id == 10002 || id == 10601) material.emissive = float(sumOf(material.albedo.rg) > 1);
 
-            // Torch flower
-            else if(id == 10602) material.emissive = squared(material.albedo.r * 0.5);
+                // Torch flower
+                else if(id == 10602) material.emissive = squared(material.albedo.r * 0.5);
+            }
 
             /// -------------------------------- /// Emissive blocks /// -------------------------------- ///
 

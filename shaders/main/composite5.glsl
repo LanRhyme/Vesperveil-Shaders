@@ -39,14 +39,13 @@
     #ifdef BLOOM
         noperspective in vec2 texCoord;
         uniform sampler2D colortex0;
+
+        #include "/lib/post/bloom.glsl"
     #endif
 
     void main(){
         #ifdef BLOOM
-            float off = pixelHeight * 1.2;
-            bloomColOut = textureLod(colortex0, texCoord, 0).rgb * 0.375 +
-                (textureLod(colortex0, vec2(texCoord.x, texCoord.y - off), 0).rgb +
-                 textureLod(colortex0, vec2(texCoord.x, texCoord.y + off), 0).rgb) * 0.3125;
+            bloomColOut = filterBloom(colortex0, texCoord, vec2(0.0, pixelHeight), 0.0);
         #else
             bloomColOut = vec3(0);
         #endif

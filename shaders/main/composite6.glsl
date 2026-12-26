@@ -120,7 +120,11 @@
 
     noperspective in vec2 texCoord;
     #ifdef AUTO_EXPOSURE
-        const bool colortex4MipmapEnabled = true;
+        // On Iris the mip chain built by composite4 remains bound for the
+        // rest of the composite passes. Neither bloom pass writes colortex4.
+        #if !defined IS_IRIS || !defined BLOOM
+            const bool colortex4MipmapEnabled = true;
+        #endif
         flat in float agAutoExp;
         flat in float agTempLum;
     #endif
@@ -148,14 +152,7 @@
 
         vec3 getBloomTile(in vec2 coords, in float invScale){
             // Remap to bloom tile texture coordinates
-            vec2 baseCoord = texCoord * invScale + coords;
-
-            // Pixel size
-            vec2 pixelSize = vec2(pixelWidth, pixelHeight);
-
-            vec2 tap = pixelSize * 0.75;
-            return textureLod(colortex0, baseCoord - tap, 0).rgb + textureLod(colortex0, baseCoord + tap, 0).rgb +
-                textureLod(colortex0, vec2(baseCoord.x - tap.x, baseCoord.y + tap.y), 0).rgb + textureLod(colortex0, vec2(baseCoord.x + tap.x, baseCoord.y - tap.y), 0).rgb;
+            return textureLod(colortex0, texCoord * invScale + coords, 0.0).rgb;
         }
     #endif
 
@@ -197,7 +194,7 @@
             bloomCol += getBloomTile(vec2(0.12890625, 0.328125), 0.015625);
 
             // Average the total samples (1 / 5 bloom tiles multiplied by 1 / 4 samples used for the box blur)
-            bloomCol *= 0.05;
+            bloomCol *= 0.2;
 
             float bloomLuma = sumOf(bloomCol);
             // Apply bloom by tonemapped luma and BLOOM_STRENGTH
