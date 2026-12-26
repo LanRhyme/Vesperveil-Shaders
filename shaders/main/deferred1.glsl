@@ -281,7 +281,7 @@
         }
 
         // Declare and get materials
-        vec2 matRaw0 = texelFetch(colortex3, screenTexelCoord, 0).xy;
+        vec3 matRaw0 = texelFetch(colortex3, screenTexelCoord, 0).xyz;
         #ifdef SSGI
             #if ANTI_ALIASING >= 2
                 vec3 dither = fract(getRng3(screenTexelCoord & 255) + frameFract);
@@ -290,7 +290,7 @@
             #endif
             vec3 albedo = texelFetch(colortex2, screenTexelCoord, 0).rgb;
             vec3 normal = texelFetch(colortex1, screenTexelCoord, 0).xyz;
-            sceneColOut = complexShadingDeferred(sceneColOut, screenPos, viewPos, mat3(gbufferModelView) * normal, albedo, dither, viewDotInvSqrt, matRaw0.x, matRaw0.y, realSky);
+            sceneColOut = complexShadingDeferred(sceneColOut, screenPos, viewPos, mat3(gbufferModelView) * normal, albedo, dither, viewDotInvSqrt, matRaw0, realSky);
         #else
             if(matRaw0.y >= 0.16){
                 #ifdef ROUGH_REFLECTIONS
@@ -304,7 +304,7 @@
                 #endif
                 vec3 normal = texelFetch(colortex1, screenTexelCoord, 0).xyz;
                 vec3 albedo = matRaw0.x > 0.9 ? texelFetch(colortex2, screenTexelCoord, 0).rgb : vec3(0.0);
-                sceneColOut = complexShadingDeferred(sceneColOut, screenPos, viewPos, mat3(gbufferModelView) * normal, albedo, dither, viewDotInvSqrt, matRaw0.x, matRaw0.y, realSky);
+                sceneColOut = complexShadingDeferred(sceneColOut, screenPos, viewPos, mat3(gbufferModelView) * normal, albedo, dither, viewDotInvSqrt, matRaw0, realSky);
             }
         #endif
 

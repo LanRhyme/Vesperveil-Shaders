@@ -1,4 +1,6 @@
-vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos, in vec3 normal, in vec3 albedo, in vec3 dither, in float viewDotInvSqrt, in float metallic, in float smoothness, in bool realSky){
+vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos, in vec3 normal, in vec3 albedo, in vec3 dither, in float viewDotInvSqrt, in vec3 materialData, in bool realSky){
+	float metallic = materialData.x;
+	float smoothness = materialData.y;
 	#if defined ROUGH_REFLECTIONS || defined SSGI
 		vec3 noiseUnitVector = generateUnitVector(dither.xy);
 	#endif
@@ -71,6 +73,17 @@ vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos
 		#endif
 	#else
 		vec3 reflectCol = getSkyReflection(reflectViewDir);
+	#endif
+
+	#ifdef COMPOSITE0
+		// The water tag is 0.25 in RGB8. Use Schlick Fresnel for air to water.
+		if(materialData.z < 0.375){
+			float grazing = 1.0 - saturate(NV);
+			float fresnel = mix(metallic, 1.0, squared(squared(grazing)) * grazing);
+			// Compress bright sky radiance while retaining the color of darker reflections.
+			reflectCol *= 0.68 / (1.0 + 0.95 * maxOf(reflectCol));
+			return mix(sceneCol, reflectCol, saturate(VV_REFLECT * fresnel));
+		}
 	#endif
 
 	// Modified version of BSL's reflection PBR calculation

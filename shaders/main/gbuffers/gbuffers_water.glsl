@@ -199,6 +199,10 @@
         float eyeBrightFact = eyeSkylight;
     #endif
 
+    bool vvWaterSurface(){
+        return blockId == 11102 && isEyeInWater == 0;
+    }
+
     #ifdef WORLD_LIGHT
         uniform float shdFade;
 
@@ -310,21 +314,26 @@
                     if(agSLen > 0.001) agFlowDir = agSL / agSLen;
                 }
 
-                float agWT = fragmentFrameTime * 0.65 * VV_FLOW;
+                // Scale space and time together so ripple spacing does not change drift speed.
+                const float agInvSpacing = 1.0 / VV_WAVE_SPACING;
+                float agScale = agFlowing ? 1.0 : agInvSpacing;
+                agWCoord *= agScale;
+                float agWT = fragmentFrameTime * 0.65 * VV_FLOW * agScale;
                 vec2 agD0 = agFlowing ? (-agFlowDir * (agWT * 1.85)) : (vec2(0.45, 0.28) * agWT);
                 vec2 agD1 = agFlowing ? (-agFlowDir * (agWT * 2.40)) : (vec2(-0.35, 0.52) * agWT);
 
-                // Per-octave Nyquist anti-Moire filter based on world-space pixel footprint.
+                // Keep the original world-space cutoffs so wider waves cost no extra samples.
                 float agPix = length(fwidth(vertexWorldPos));
-                vec4 agNyq = vec4(
-                    smoothstep(1.60, 0.40, agPix),
-                    smoothstep(0.85, 0.22, agPix),
-                    smoothstep(0.45, 0.11, agPix),
-                    smoothstep(0.24, 0.06, agPix)
-                );
+                vec4 agNyq = smoothstep(vec4(-1.60, -0.85, -0.45, -0.24),
+                                        vec4(-0.40, -0.22, -0.11, -0.06), vec4(-agPix));
 
                 const float agWH = 0.08;
                 if(agNyq.x > 0.005){
+                    // Let broad swells carry the reflections as the two ridged layers soften.
+                    const vec4 agCalmWeights = vec4(1.0 + 0.75 * (1.0 - agInvSpacing),
+                                                    1.0 + 0.30 * (1.0 - agInvSpacing),
+                                                    agInvSpacing, agInvSpacing * agInvSpacing);
+                    if(!agFlowing) agNyq *= agCalmWeights;
                     float agW0 = agWaterWave(agWCoord, agD0, agD1, agNyq);
                     float agW1 = agWaterWave(agWCoord + vec2(agWH, 0.0), agD0, agD1, agNyq);
                     float agW2 = agWaterWave(agWCoord + vec2(0.0, agWH), agD0, agD1, agNyq);
@@ -342,7 +351,10 @@
                 } else {
                     material.normal = agFlatN;
                 }
-                material.smoothness = saturate((agFlowing ? 0.90 : 0.96) * VV_REFLECT);
+                // Above water the slider sets reflected energy independently of roughness.
+                float waterGloss = agFlowing ? 0.90 : 0.96;
+                material.smoothness = vvWaterSurface() && VV_REFLECT > 0.0
+                    ? waterGloss : saturate(waterGloss * VV_REFLECT);
                 material.metallic = 0.02;
 
                 float depthBrightness = exp2(blockDepth * 0.35);
@@ -388,6 +400,7 @@
         // Write buffer datas
         normalDataOut = material.normal;
         albedoDataOut = material.albedo.rgb;
-        materialDataOut = vec3(material.metallic, material.smoothness, 0.5);
+        // Reserve 0.25 for water viewed from air. Other translucent surfaces use 0.5.
+        materialDataOut = vec3(material.metallic, material.smoothness, vvWaterSurface() ? 0.25 : 0.5);
     }
 #endif

@@ -238,11 +238,16 @@ vec3 complexShadingForward(in dataPBR material){
 	// vec3 fresnel = (F0 + (1.0 - F0) * cosTheta) * smoothness
 	// Fresnel calculation derived and optimized from this equation
 	float NV = dot(material.normal, viewDir);
-	float smoothCosTheta = NV > 0 ? exp2(-9.28 * NV) * material.smoothness : material.smoothness;
-	float oneMinusCosTheta = material.smoothness - smoothCosTheta;
+	float envSmoothness = material.smoothness;
+	#ifdef WATER
+		// Water mixes the transmitted scene and reflection once, after alpha blending.
+		if(vvWaterSurface()) envSmoothness = 0.0;
+	#endif
+	float smoothCosTheta = NV > 0 ? exp2(-9.28 * NV) * envSmoothness : envSmoothness;
+	float oneMinusCosTheta = envSmoothness - smoothCosTheta;
 
 	if(material.metallic <= 0.9) totalIllumination *= 1.0 - (smoothCosTheta + material.metallic * oneMinusCosTheta);
-	else totalIllumination *= 1.0 - material.smoothness;
+	else totalIllumination *= 1.0 - envSmoothness;
 
 	// Apply emissives
 	#if WORLD_ID == 0
@@ -271,7 +276,14 @@ vec3 complexShadingForward(in dataPBR material){
 			#if defined TERRAIN && PBR_MODE == 1
 				highlightSmoothness = max(highlightSmoothness, material.minHighlightSmoothness);
 			#endif
+			#ifdef WATER
+				if(vvWaterSurface()) highlightSmoothness *= 0.86;
+			#endif
 			vec3 specCol = getSpecularBRDF(viewDir, material.normal, material.albedo.rgb, NLZ, NV, material.metallic, highlightSmoothness);
+			#ifdef WATER
+				// Roll off the sun's peak without clipping individual color channels.
+				if(vvWaterSurface()) specCol *= VV_REFLECT / (1.0 + 0.70 * maxOf(specCol));
+			#endif
 			totalLighting += specCol * shdCol * sRGBLightCol;
 		}
 	#endif

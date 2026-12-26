@@ -74,7 +74,17 @@ vec3 getSpecularBRDF(in vec3 V, in vec3 N, in vec3 albedo, in float NL, in float
     float specIntensity = sunMoonIntensitySqrd * specularMult;
 
     // Distribution (skip Decima area-light solver when smoothness == 0 since alphaSqrd - 1 == 0)
-    float denominator = smoothness > 0.0 ? squared(getNoHSquared(NL, NV, dot(V, vec3(shadowModelView[0].z, shadowModelView[1].z, shadowModelView[2].z))) * (alphaSqrd - 1.0) + 1.0) : 1.0;
+    float denominator = 1.0;
+    if(smoothness > 0.0){
+        float NoH2;
+        #ifdef WATER
+            // Let individual wave normals break up the glint instead of reflecting the full sun disc.
+            if(vvWaterSurface()) NoH2 = squared(saturate(dot(N, H)));
+            else
+        #endif
+        NoH2 = getNoHSquared(NL, NV, dot(V, vec3(shadowModelView[0].z, shadowModelView[1].z, shadowModelView[2].z)));
+        denominator = squared(NoH2 * (alphaSqrd - 1.0) + 1.0);
+    }
     float distribution = (specularMult * alphaSqrd * NL) / (denominator * visibility * PI);
 
     // Rain occlusion
